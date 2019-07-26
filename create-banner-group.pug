@@ -1,0 +1,151 @@
+doctype html
+html(lang="en")
+    head
+        include includes/_head.pug
+
+    body
+        include includes/_modalDelete.pug
+        .header
+            .container
+                
+                .container-left
+                    .holder-left
+                        a(href="index.html").logo: img(src="images/mylogo.png", alt="logo",)
+                    .holder-right
+                        label.on-off-switch
+                            input(type="checkbox", checked="true")
+                            span.switch-slider
+                           
+                .container-right
+                    .holder-left
+                        .search-holder
+                            button(type="button").searh-icon
+                            input(type="text", placeholder="Search").search-field
+                    .holder-right
+                        .custom-select
+                            select(value="language", tabindex="-1")
+                                option(value="0", selected) English
+                                option(value="1") English
+                                option(value="2") Korean
+                                option(value="3") Japanese
+
+        .content
+            .container
+                .container-left__action
+                    .action-container
+
+                        .action-box-1
+                            .sort-box
+                                label.checkbox-holder.float-left
+                                    input(type="checkbox")#parent
+                                    span.checkmark
+                                    span.indeterminate-mark
+
+                                .custom-select.sort-select
+                                    select(value="language", tabindex="-1")
+                                        option(value="0", selected) Ascending
+                                        option(value="1") Ascending
+                                        option(value="2") Descending
+
+                        .action-box-2
+                            ul.action-holder
+                                li
+                                    button(type="button", ripple).action-btn.delItemsImages
+                                        img(src="images/trash-icon.svg")
+                                        span.action-txt Delete
+                                    button(type="button", ripple).action-btn
+                                        img(src="images/edit-icon.svg")
+                                        span.action-txt Edit
+
+                        .action-box-3
+                            button(type="button" ripple).btn-create
+                                img(src="images/plus-icon.png")
+                                span.btn-txt Add Banner Image
+                    
+                    .bannergroup-holder
+                        // Row 1
+                        ul 
+                            mixin thumbnail($bannerImage, $useStatus, $bannerName, $date)
+                                li
+                                    label.checkbox-holder.checkbox-hidden
+                                        input(type="checkbox").child
+                                        span.checkmark
+                                    .folder-icon
+                                        img(src="images/banners/b001.jpg")
+                                    .folder-info
+                                        span.use-status= $useStatus
+                                        span.folder_title= $bannerName 
+                                        span.folder__date= $date
+                            
+                            +thumbnail(
+                                "b001", 
+                                "Used",
+                                "Banner 001", 
+                                "May 18, 2019 ~ June 1, 2019"
+                            )
+                            +thumbnail(
+                                "b002", 
+                                "Used",
+                                "Banner 002", 
+                                "May 18, 2019 ~ June 1, 2019"
+                            )
+                            +thumbnail(
+                                "b003", 
+                                "Used",
+                                "Banner 003", 
+                                "May 18, 2019 ~ June 1, 2019"
+                            )
+                            +thumbnail(
+                                "b004", 
+                                "Used",
+                                "Banner 004", 
+                                "May 18, 2019 ~ June 1, 2019"
+                            )
+                            +thumbnail(
+                                "b004", 
+                                "Used",
+                                "Banner 005",  
+                                "May 18, 2019 ~ June 1, 2019"
+                            )
+                            
+                            
+
+                .container-right__info
+                    .info-box
+                        .info-title 
+                            h2 Information
+                        
+                        .info-content
+                            ul
+                                li
+                                    small Group name
+                                    span Contrast Stitch Flap
+                                li
+                                    small Date created
+                                    span May 18, 2019
+                                li
+                                    small Widget code
+                                    span banner-product-mngt-display001
+                                li
+                                    small Dimensions (px)
+                                    span 200 x 200
+                                li
+                                    small Number of banner
+                                    span 20
+                                li
+                                    small Location
+                                    span PC
+                                li
+                                    small Status
+                                    span Enable
+                            
+                        hr.line
+
+                        .info-btn-holder
+                            button(type="button", ripple).action-btn__block.float-right
+                                img(src="images/picture-icon.svg")
+                                span.action-txt Preview
+            
+
+        include includes/_myScript.pug
+                
