@@ -1,0 +1,248 @@
+// Clear Both
+@mixin clrfix {
+   &:after {
+      display: block;
+      content: "";
+      clear: both;
+   }
+ }
+ 
+// Display Flex
+@mixin flex {
+   display: -webkit-flex;
+   display: -ms-flexbox;
+   display: flex;
+}
+
+// Flex Direction Column
+@mixin flexDirectionColumn {
+   -webkit-flex-direction: column;
+   -ms-flex-direction: column;
+   flex-direction: column;
+}
+
+// Flex Direction Row
+@mixin flexDirectionRow {
+   -webkit-flex-direction: row;
+   -ms-flex-direction: row;
+   flex-direction: row;
+}
+
+// Flex Align Items Center
+@mixin flexAlignItemsCenter {
+   -webkit-align-items: center;
+   -ms-flex-align: center;
+   align-items: center;
+}
+
+// Flex Content Align Center
+@mixin flexAlignContentCenter {
+   align-content: center;
+}
+
+@mixin flexJustifyContentCenter {
+   -webkit-justify-content: center;
+   justify-content: center;
+}
+
+// justify-content: flex-start
+@mixin flexJustifyContentStart {
+   -webkit-justify-content: flex-start;
+   justify-content: flex-start;
+}
+ 
+// justify-content: flex-start
+@mixin flexJustifyContentEnd {
+   -webkit-justify-content: flex-end;
+   justify-content: flex-end;
+}
+
+// No highligt text
+@mixin noSelection {
+   -webkit-touch-callout: none;
+   -webkit-user-select: none;
+   -khtml-user-select: none; 
+   -moz-user-select: none;
+   -ms-user-select: none;
+   user-select: none;
+   -o-user-select: none;
+}
+ 
+ 
+// Customize Checkbox
+@mixin customizeCheckbox {
+   &:hover {
+      &:after {
+         opacity: .3;
+         transform: scale(1.1,1.1);
+      }
+   }
+
+   &:hover {
+      input ~ .checkmark {
+         border: 1px solid #adb5db;
+      }
+   }
+
+   &:disabled {
+      pointer-events: none;
+      cursor: not-allowed;
+      opacity: .5;
+   }
+
+   input { 
+      position: absolute;
+      opacity: 0;
+      cursor: pointer;
+      height: 0;
+      width: 0;
+      &:checked ~ .checkmark {
+      background: #8369fb url('../images/checkmark.png') no-repeat center center;
+      border: 1px solid#adb5db;
+      }
+      &:indeterminate ~ .indeterminate-mark {
+         display: block;
+      }
+      &:disabled ~ .checkmark {
+         opacity: .7;
+         cursor: default;
+      }
+   }
+
+   .checkmark { 
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 19px;
+      width: 19px;
+      border-radius: 4px;
+      background: white;
+      border: 1px solid #adb5db;
+      z-index: 1;
+
+      &:hover {
+         border: 1px solid #adb5db;
+      }
+   }
+
+   .indeterminate-mark { 
+      position: relative;
+      top: 0;
+      height: 19px;
+      width: 19px;
+      border-radius: 4px;
+      border: 1px solid #adb5db;
+      z-index: 1;
+      background: #8369fb;
+      display: none;
+      &:before {
+         content: "";
+         display: block;
+         background: $white;
+         width: 11px;
+         height: 2px;
+         position: absolute;
+         top: 8px;
+         left: 4px; 
+      }
+   }
+}
+ 
+ 
+@mixin animateSlideDown {
+   animation: slideDown .2s;
+   position: relative;
+   top: 0px;
+   left: 0px;
+
+   @keyframes slideDown {
+      0%{
+         opacity: 0;
+         top: 30px;
+      }
+      100% {
+         opacity: 1;
+         top: 0px;
+      }
+   }
+}
+ 
+
+// Clear the X icon on IE
+@mixin clearsX {
+   &::-ms-clear {  display: none; width : 0; height: 0; }
+   &::-ms-reveal {  display: none; width : 0; height: 0; }
+   &::-ms-clear {  display: none; width : 0; height: 0; }
+   &::-ms-reveal {  display: none; width : 0; height: 0; }
+}
+ 
+ 
+// Scrollbar design
+@mixin scrollBarDesign {
+   &::-webkit-scrollbar-track {
+      background: #c5c5c5;
+      border-radius: 10px;
+   }
+   &::-webkit-scrollbar {
+      width: 16px;
+      padding: 0 5px;
+   }
+   &::-webkit-scrollbar-thumb {
+      background: #acacac; 
+      border-radius: 10px;
+   }
+   &::-webkit-scrollbar-thumb:hover {
+      background: darken(#acacac, 30%); 
+   }
+   scrollbar-face-color: #acacac;
+   scrollbar-arrow-color: #c5c5c5;
+   scrollbar-track-color: #c5c5c5;
+   scrollbar-shadow-color: #c5c5c5;
+}
+ 
+// Button Ripple effects
+@mixin btnRipple {
+   [ripple] {
+      position: relative;
+      overflow: hidden;
+   }
+   [ripple] .ripple--container {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+   }
+   [ripple] .ripple--container span {
+      transform: scale(0);
+      border-radius: 100%;
+      position: absolute;
+      opacity: 0.60;
+      background-color: #fff;
+      animation: ripple 800ms;
+   }
+   @-moz-keyframes ripple {
+      to {
+      opacity: 0;
+      transform: scale(2);
+      }
+   }
+   @-webkit-keyframes ripple {
+      to {
+      opacity: 0;
+      transform: scale(2);
+      }
+   }
+   @-o-keyframes ripple {
+      to {
+      opacity: 0;
+      transform: scale(2);
+      }
+   }
+   @keyframes ripple {
+      to {
+      opacity: 0;
+      transform: scale(2);
+      }
+   }
+}
