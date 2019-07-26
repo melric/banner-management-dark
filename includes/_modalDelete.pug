@@ -1,0 +1,42 @@
+.modal.modal__delete--group
+  .modal-container
+    .modal_box--sm
+      span.modal_icon--del
+        img(src="images/icons8-trash-100.png")
+      .modal_content
+        p.center-text.
+          Are you sure you want to delete the
+          selected banner group/s?
+      .modal_btn--holder
+        button(type="button" ripple).btn-cancel.mgn-right Cancel
+        button(type="button" ripple).btn-delete.btn-delete__group Delete
+
+
+.modal.modal__delete--images
+  .modal-container
+    .modal_box--sm
+      span.modal_icon--del
+        img(src="images/icons8-trash-100.png")
+      .modal_content
+        p.center-text.
+          Are you sure you want to delete the
+          selected banner image/s?
+      .modal_btn--holder
+        button(type="button" ripple).btn-cancel.mgn-right Cancel
+        button(type="button" ripple).btn-delete.btn-delete__images Delete
+
+
+.toast-notif.toast-notif__group
+  .toast-notif__box
+    span.toast-text Selected banner group/s successfully deleted.
+    span.x-icon
+      img(src="images/x-icon.svg")
+
+
+.toast-notif.toast-notif__images
+  .toast-notif__box
+    span.toast-text Selected banner images/s successfully deleted.
+    span.x-icon
+      img(src="images/x-icon.svg")
+
+        
