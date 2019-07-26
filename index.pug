@@ -1,0 +1,216 @@
+doctype html
+html(lang="en")
+    head
+        include includes/_head.pug
+
+    body
+        include includes/_modalDelete.pug
+        .header
+            .container
+                
+                .container-left
+                    .holder-left
+                        a(href="index.html").logo: img(src="images/mylogo.png", alt="logo",)
+                    .holder-right
+                        label.on-off-switch
+                            input(type="checkbox", checked="true")
+                            span.switch-slider
+                           
+                .container-right
+                    .holder-left
+                        .search-holder
+                            button(type="button").searh-icon
+                            input(type="text", placeholder="Search").search-field
+                    .holder-right
+                        .custom-select
+                            select(value="language", tabindex="-1")
+                                option(value="0", selected) English
+                                option(value="1") English
+                                option(value="2") Korean
+                                option(value="3") Japanese
+
+        .content
+            .container
+                .container-left__action
+                    .action-container
+
+                        .action-box-1
+                            .sort-box
+                                label.checkbox-holder.float-left
+                                    input(type="checkbox")#parent
+                                    span.checkmark
+                                    span.indeterminate-mark
+
+                                .custom-select.sort-select
+                                    select(value="language", tabindex="-1")
+                                        option(value="0", selected) Ascending
+                                        option(value="1") Ascending
+                                        option(value="2") Descending
+
+                        .action-box-2
+                            ul.action-holder
+                                li
+                                    button(type="button", ripple).action-btn.delItemsBanner
+                                        img(src="images/trash-icon.svg")
+                                        span.action-txt Delete
+                                    |
+                                    button(type="button", ripple).action-btn
+                                        img(src="images/edit-icon.svg")
+                                        span.action-txt Edit
+                                    |
+                                    button(type="button", ripple).action-btn 
+                                        img(src="images/disable-icon.svg")
+                                        span.action-txt Disable
+                                    |
+                                    button(type="button", ripple).action-btn
+                                        img(src="images/rocket-icon.svg")
+                                        span.action-txt Deploy
+                                    |
+                                    button(type="button", ripple).action-btn
+                                        img(src="images/picture-icon.svg")
+                                        span.action-txt Preview
+
+                        .action-box-3
+                            button(type="button" ripple).btn-create
+                                img(src="images/plus-icon.png")
+                                span.btn-txt Create Banner Groups
+                    
+                    .bannergroup-holder
+                        // Banner List
+                        ul 
+                            - var $bannerImagesUrl = ('create-banner-group.html')
+                            - var $folderVector = ('images/folder-icon.svg')
+
+                            mixin thumbnail($folderVector, $bannerName, $status, $date)
+                                li
+                                    a(href=$bannerImagesUrl).link-icon
+                                    label.checkbox-holder.checkbox-hidden
+                                        input(type="checkbox").child
+                                        span.checkmark
+                                    .folder-icon
+                                        img(src=$folderVector)
+                                    .folder-info
+                                        span.folder_title= $bannerName                    
+                                        span.folder__date= $date
+                                        label.status-switch
+                                            input(type="checkbox" checked)  
+                                            span.slider-circle               
+                            
+                            +thumbnail(
+                                $folderVector, 
+                                "Contrast Stitch Flap", 
+                                "Enable", 
+                                "May 18, 2019"
+                            )
+                            +thumbnail(
+                                $folderVector, 
+                                "Half Sleeve Pocket", 
+                                "Enable", 
+                                "June 05, 2019"
+                            )
+                            +thumbnail(
+                                $folderVector, 
+                                "Weekly Outfit", 
+                                "Enable", 
+                                "July 02, 2019"
+                            )
+                            +thumbnail(
+                                $folderVector, 
+                                "Beautiful Dress", 
+                                "Enable", 
+                                "August 01, 2019"
+                            )
+                            +thumbnail(
+                                $folderVector, 
+                                "Print Accent Drop", 
+                                "Enable", 
+                                "September 09, 2019"
+                            )
+                            +thumbnail(
+                                $folderVector, 
+                                "Blouses", 
+                                "Enable", 
+                                "October 08, 2019"
+                            )
+                            +thumbnail(
+                                $folderVector, 
+                                "Cardigans Clothing", 
+                                "Enable", 
+                                "November 22, 2019"
+                            )
+                            +thumbnail(
+                                $folderVector, 
+                                "Jackets", 
+                                "Enable", 
+                                "December 25, 2019"
+                            )
+                            +thumbnail(
+                                $folderVector, 
+                                "Printed Shirts", 
+                                "Enable", 
+                                "January 01, 2020"
+                            )
+                            +thumbnail(
+                                $folderVector, 
+                                "Monthly Sale", 
+                                "Enable", 
+                                "Febraury 14, 2020"
+                            )
+                            +thumbnail(
+                                $folderVector, 
+                                "Summer Outfit", 
+                                "Enable", 
+                                "March 06, 2020"
+                            )
+                            +thumbnail(
+                                $folderVector, 
+                                "Heathered Extended", 
+                                "Enable", 
+                                "April 18, 2020"
+                            )
+                            
+                .container-right__info
+                    .info-box
+                        .info-title 
+                            h2 Information
+                        
+                        .info-content
+                            ul
+                                li
+                                    small Group name
+                                    span Contrast Stitch Flap
+                                |
+                                li
+                                    small Date created
+                                    span May 18, 2019
+                                |
+                                li
+                                    small Widget code
+                                    span banner-product-mngt-display001
+                                |
+                                li
+                                    small Dimensions (px)
+                                    span 200 x 200
+                                |
+                                li
+                                    small Number of banner
+                                    span 20
+                                |
+                                li
+                                    small Location
+                                    span PC
+                                |
+                                li
+                                    small Status
+                                    span Enable
+                            
+                        hr.line
+
+                        .info-btn-holder
+                            button(type="button", ripple).action-btn__block.float-right
+                                img(src="images/picture-icon.svg")
+                                span.action-txt Preview
+            
+
+        include includes/_myScript.pug
+                
