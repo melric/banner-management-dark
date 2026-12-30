@@ -61,53 +61,33 @@ document.addEventListener("click", closeAllSelect);
 // End Custom Select
 
 // Select All checkbox / Indeterminate
+// Reads the checkboxes on the page each time, so it stays right after items are deleted.
+// Showing checkboxes on hover is done in css/responsive.css.
+function updateSelection() {
+  var items = $(".child");
+  var total = items.length;
+  var checked = items.filter(":checked").length;
+
+  $("#parent").prop({
+    checked: total > 0 && checked === total,
+    indeterminate: checked > 0 && checked < total
+  });
+  $(".bannergroup-holder").toggleClass("has-selection", checked > 0);
+
+  if (checked > 0) {
+    $(".action-holder").stop(true, true).fadeIn(100);
+  } else {
+    $(".action-holder").stop(true, true).fadeOut(100);
+  }
+}
+
 $(function() {
-  
-  var masterCheck = $("#parent");
-  var listCheckItems = $(".child");
-  var boxHolder = $(".bannergroup-holder > ul > li");
-
-  masterCheck.on("click", function() { 
-    var isMasterChecked = $(this).is(":checked");
-    listCheckItems.prop("checked", isMasterChecked);
-    getSelectedItems();
+  $("#parent").on("change", function() {
+    $(".child").prop("checked", this.checked);
+    updateSelection();
   });
-
-  listCheckItems.on("change", function() {    
-    var totalItems = listCheckItems.length;    
-    var checkedItems = listCheckItems.filter(":checked").length;
-  
-  if (totalItems == checkedItems) { 
-    masterCheck.prop("indeterminate", false);
-    masterCheck.prop("checked", true);
-    $('.action-holder').fadeIn(100);
-  }
-   
-  else if (checkedItems > 0 && checkedItems < totalItems) { 
-    masterCheck.prop("indeterminate", true);
-    $('.checkbox-hidden').show();
-    $(boxHolder).unbind("mouseenter mouseleave");
-    $('.action-holder').fadeIn(100);
-  }
-   
-  else { 
-    masterCheck.prop("indeterminate", false);
-    masterCheck.prop("checked", false);
-    $('.action-holder').fadeOut(100);
-    
-  }
-    getSelectedItems();
-  });
-
-  // Diable #parent when delete all checkbox
-  // $(".btn-delete").on("click", function(){
-  //   $(".child:checkbox").each(function() {
-  //       if ($(this).is(":checked")) {
-  //         $('#parent').prop( "disabled", true);
-  //       } 
-  //   });
-  // });
-
+  $(".bannergroup-holder").on("change", ".child", updateSelection);
+  updateSelection(); // browsers can restore ticked boxes on reload
 });
 // End Select All checkbox / Indeterminate
 
@@ -160,31 +140,6 @@ $(function() {
   }
    }());
 
-// Show all checkbox
-$(function(){
-
-  var boxHolder = $(".bannergroup-holder > ul > li");
-
-  $('#parent').change(function(){
-    if($(this).prop("checked")) {
-      $('.checkbox-hidden').show();
-      $('.action-holder').fadeIn(100);
-    } else {
-      $('.checkbox-hidden').hide();
-      $(boxHolder).bind("hover");
-      $('.action-holder').fadeOut(100);
-    }
-  });
-
-  $(boxHolder).hover(function() { 
-    $(this).find('.checkbox-hidden').show();
-  }, function() { 
-    $(this).find('.checkbox-hidden').hide();
-  });
-
-});
-
-
 // Delete Items Group & Images
 $(function(){
 
@@ -201,13 +156,11 @@ $(function(){
   $(".btn-delete__group").on("click",function(){
     $(".child:checkbox").each(function() {
        if ($(this).is(":checked")) {
-          $("#parent").prop("indeterminate", false);
-          $("#parent").prop("checked", false);
           $('.child:checked').parent().parent().remove();
+          updateSelection();
           $('.modal__delete--group').hide();
           $('.modal__delete--images').hide();
           $('body').css({'overflow': 'auto'});
-          $('.action-holder').fadeOut(100);
           $('.toast-notif__group').show().delay(5000).fadeOut();
        } 
     });
@@ -226,13 +179,11 @@ $(function(){
   $(".btn-delete__images").on("click",function(){
     $(".child:checkbox").each(function() {
        if ($(this).is(":checked")) {
-          $("#parent").prop("indeterminate", false);
-          $("#parent").prop("checked", false);
           $('.child:checked').parent().parent().remove();
+          updateSelection();
           $('.modal__delete--group').hide();
           $('.modal__delete--images').hide();
           $('body').css({'overflow': 'auto'});
-          $('.action-holder').fadeOut(100);
           $('.toast-notif__images').show().delay(5000).fadeOut();
        } 
     });

@@ -2,6 +2,10 @@
 img { max-width: 100%; }
 .bannergroup-holder ul li .folder_title { line-height: 1.25; } /* keeps g, p and y from being cut off */
 
+/* Checkboxes show on hover, and on every card while anything is selected */
+.bannergroup-holder ul li:hover .checkbox-hidden,
+.bannergroup-holder.has-selection ul li .checkbox-hidden { display: inline-block; }
+
 /* Small desktop and below: cards flow in a fluid grid */
 @media screen and (max-width: 1200px) {
   .container-left, .container-left__action { flex: 1 1 0; min-width: 0; }
@@ -74,7 +78,7 @@ img { max-width: 100%; }
 
 /* Touch screens have no hover, so keep the checkbox and open link visible */
 @media (hover: none) {
-  .bannergroup-holder ul li .checkbox-hidden { display: inline-block !important; }
+  .bannergroup-holder ul li .checkbox-hidden { display: inline-block; }
   .checkbox-holder:after { content: ""; position: absolute; inset: -10px; }
   .link-icon { display: block; width: 48px; height: 44px; right: 0; bottom: 0; }
 }
