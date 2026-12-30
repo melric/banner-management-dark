@@ -1,0 +1,80 @@
+/* Fluid layout for small desktops, tablets and phones. Loaded after main.css. */
+img { max-width: 100%; }
+.bannergroup-holder ul li .folder_title { line-height: 1.25; } /* keeps g, p and y from being cut off */
+
+/* Small desktop and below: cards flow in a fluid grid */
+@media screen and (max-width: 1200px) {
+  .container-left, .container-left__action { flex: 1 1 0; min-width: 0; }
+  .container-right, .container-right__info { flex: 0 1 300px; min-width: 0; }
+  .action-container { flex-wrap: wrap; gap: 0 12px; }
+  .action-container .action-box-1,
+  .action-container .action-box-3 { flex: 0 0 auto; }
+  .action-container .action-box-3 { margin-left: auto; }
+  .action-container .action-box-2 { order: 3; flex: 1 0 100%; margin: 0; justify-content: flex-start; }
+  .action-holder li { display: flex; flex-wrap: wrap; gap: 4px; padding-top: 16px; }
+  .bannergroup-holder ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+    gap: 16px;
+  }
+  .bannergroup-holder ul:after { display: none; }
+  .bannergroup-holder ul li:nth-child(n) { float: none; width: auto; min-width: 0; margin: 0; }
+  .bannergroup-holder ul li .folder-icon { flex: none; }
+  .bannergroup-holder ul li .folder-info { flex: 1; min-width: 0; }
+  .bannergroup-holder ul li .folder_title { width: 100%; }
+}
+
+/* Tablet and below: information panel moves under the list */
+@media screen and (max-width: 960px) {
+  .content > .container { flex-direction: column; }
+  .container-left__action, .container-right__info { flex: none; width: 100%; margin-right: 0; }
+  .container-right__info { padding-bottom: 32px; }
+  .info-content ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+    gap: 20px 24px;
+  }
+  .info-content ul li { margin: 0; min-width: 0; }
+  .info-content ul li span { overflow-wrap: anywhere; }
+}
+
+/* Phone */
+@media screen and (max-width: 640px) {
+  .header { margin-bottom: 20px; }
+  .header .container { flex-wrap: wrap; row-gap: 16px; }
+  .container-left, .container-right { flex: 1 0 100%; margin-right: 0; }
+  .container-right .holder-left { flex: 1 1 0; min-width: 0; }
+  .container-right .holder-right { flex: none; }
+  .search-holder { max-width: none; }
+  .search-holder .search-field { height: 40px; padding-right: 40px; font-size: 16px; } /* 16px stops iOS zooming in */
+  .searh-icon { top: 7px; right: 9px; }
+  .action-btn { min-height: 44px; }
+  .bannergroup-holder { padding: 16px 0; }
+  .bannergroup-holder ul { gap: 12px; }
+  .bannergroup-holder ul li { padding: 20px 16px; }
+  .info-box { padding: 20px; }
+  .toast-notif { left: 16px; right: 16px; bottom: 16px; min-width: 0; }
+  .toast-notif .toast-notif__box { align-items: stretch; }
+  .toast-notif .toast-notif__box .toast-text { flex: 1; padding: 16px; line-height: 20px; }
+  .toast-notif .toast-notif__box .x-icon { display: flex; align-items: center; }
+  .modal-container { padding: 60px 16px 16px; }
+  .modal_box--sm { width: 100%; max-width: 380px; }
+  .modal_btn--holder { padding: 16px; }
+  .modal_btn--holder button { flex: 1; min-width: 0; height: 44px; }
+  .modal_btn--holder .mgn-right { margin-right: 12px; }
+}
+
+@media screen and (max-width: 440px) {
+  .action-container { row-gap: 12px; }
+  .action-container .action-box-1, .action-container .action-box-3 { flex: 1 0 100%; }
+  .action-container .action-box-1 .sort-box { width: 100%; }
+  .btn-create { width: 100%; height: 44px; }
+  .info-content ul { grid-template-columns: 1fr 1fr; }
+}
+
+/* Touch screens have no hover, so keep the checkbox and open link visible */
+@media (hover: none) {
+  .bannergroup-holder ul li .checkbox-hidden { display: inline-block !important; }
+  .checkbox-holder:after { content: ""; position: absolute; inset: -10px; }
+  .link-icon { display: block; width: 48px; height: 44px; right: 0; bottom: 0; }
+}
