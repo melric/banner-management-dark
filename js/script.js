@@ -25,6 +25,7 @@ for (i = 0; i < x.length; i++) {
               y[k].removeAttribute("class");
             }
             this.setAttribute("class", "same-as-selected");
+            s.dispatchEvent(new Event("change", { bubbles: true }));
             break;
           }
         }
@@ -59,6 +60,35 @@ function closeAllSelect(elmnt) {
 }
 document.addEventListener("click", closeAllSelect);
 // End Custom Select
+
+// Sort cards by date, then by name when the dates match
+$(function() {
+  var sortSelect = $(".sort-select select");
+  var list = $(".bannergroup-holder > ul");
+
+  function cardDate(card) {
+    // Banner images show a range ("May 18, 2019 ~ June 1, 2019"): use its start
+    return Date.parse($(card).find(".folder__date").text().split("~")[0]) || 0;
+  }
+  function cardName(card) {
+    return $(card).find(".folder_title").text().trim();
+  }
+
+  function sortCards() {
+    var direction = sortSelect.find("option:selected").text() === "Descending" ? -1 : 1;
+    var cards = list.children("li").get();
+    cards.sort(function(a, b) {
+      var order = cardDate(a) - cardDate(b) ||
+        cardName(a).localeCompare(cardName(b), undefined, { numeric: true });
+      return order * direction;
+    });
+    list.append(cards); // moves the cards, so ticked boxes stay ticked
+  }
+
+  sortSelect.on("change", sortCards);
+  sortCards();
+});
+// End Sort
 
 // Select All checkbox / Indeterminate
 // Reads the checkboxes on the page each time, so it stays right after items are deleted.
