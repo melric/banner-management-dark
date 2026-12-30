@@ -74,8 +74,29 @@ $(function() {
     return $(card).find(".folder_title").text().trim();
   }
 
+  function isDescending() {
+    return sortSelect.find("option:selected").text() === "Descending";
+  }
+
+  // The icon shows the current order, and clicking it switches the order
+  var sortToggle = $('<button type="button" class="sort-toggle"></button>').appendTo(".sort-select");
+  sortToggle.on("click", function() {
+    var next = isDescending() ? "Ascending" : "Descending";
+    sortSelect.prop("selectedIndex", sortSelect.find("option").filter(function() {
+      return $(this).text() === next;
+    }).first().index());
+    $(".sort-select .select-selected").text(next);
+    $(".sort-select .select-items li").removeClass("same-as-selected").filter(function() {
+      return $(this).text() === next;
+    }).addClass("same-as-selected");
+    sortSelect.trigger("change");
+  });
+
   function sortCards() {
-    var direction = sortSelect.find("option:selected").text() === "Descending" ? -1 : 1;
+    var direction = isDescending() ? -1 : 1;
+    sortToggle
+      .toggleClass("is-descending", direction === -1)
+      .attr("aria-label", direction === -1 ? "Sort ascending" : "Sort descending");
     var cards = list.children("li").get();
     cards.sort(function(a, b) {
       var order = cardDate(a) - cardDate(b) ||

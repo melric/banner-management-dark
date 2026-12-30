@@ -6,6 +6,18 @@ img { max-width: 100%; }
 .bannergroup-holder ul li:hover .checkbox-hidden,
 .bannergroup-holder.has-selection ul li .checkbox-hidden { display: inline-block; }
 
+/* Sort icon: a button that flips when the order is descending */
+.sort-select .select-selected:after { display: none; }
+.sort-toggle {
+  position: absolute; top: -10px; right: -6px; width: 33px; height: 39px;
+  padding: 0; border: none; border-radius: 4px; cursor: pointer;
+  background: url("../images/sort-icon.png") no-repeat center;
+  transition: transform 200ms, opacity 200ms;
+}
+.sort-toggle:hover { opacity: .7; }
+.sort-toggle:focus-visible { outline: 2px solid #8369fb; }
+.sort-toggle.is-descending { transform: scaleY(-1); }
+
 /* Small desktop and below: cards flow in a fluid grid */
 @media screen and (max-width: 1200px) {
   .container-left, .container-left__action { flex: 1 1 0; min-width: 0; }
