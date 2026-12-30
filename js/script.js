@@ -61,6 +61,33 @@ function closeAllSelect(elmnt) {
 document.addEventListener("click", closeAllSelect);
 // End Custom Select
 
+// App on/off switch in the header
+$(function() {
+  var KEY = "bannerManagement.appOn"; // remembered, so the other page matches
+  var toggle = $(".header .on-off-switch input").attr("aria-label", "App on or off");
+  var parts = $(".header .logo, .header .container-right, .content");
+  var notice = $('<p class="app-off-notice" role="status"></p>').insertAfter(".header");
+
+  function applyState() {
+    var on = toggle.prop("checked");
+    $("body").toggleClass("app-off", !on);
+    parts.prop("inert", !on); // blocks clicks, typing and keyboard focus
+    notice.text(on ? "" : "The app is off. Turn on the switch above to use it.");
+    if (!on) $(".toast-notif").stop(true, true).hide();
+  }
+
+  try {
+    var saved = localStorage.getItem(KEY);
+    toggle.prop("checked", saved !== "off");
+  } catch (e) {}
+  toggle.on("change", function() {
+    try { localStorage.setItem(KEY, this.checked ? "on" : "off"); } catch (e) {}
+    applyState();
+  });
+  applyState();
+});
+// End App switch
+
 // Sort cards by date, then by name when the dates match
 $(function() {
   var sortSelect = $(".sort-select select");

@@ -18,6 +18,14 @@ img { max-width: 100%; }
 .sort-toggle:focus-visible { outline: 2px solid #8369fb; }
 .sort-toggle.is-descending { transform: scaleY(-1); }
 
+/* App switched off: everything but the switch is greyed out */
+.header .logo, .header .container-right, .content { transition: opacity 200ms, filter 200ms; }
+.app-off .header .logo, .app-off .header .container-right, .app-off .content { opacity: .35; filter: grayscale(1); }
+.app-off-notice { color: #c0cbe6; text-align: center; padding: 0 16px 20px; }
+.app-off-notice:empty { display: none; }
+.on-off-switch:after { content: ""; position: absolute; inset: -14px -8px; cursor: pointer; } /* larger tap area */
+.on-off-switch input:focus-visible + .switch-slider { outline: 2px solid #c0cbe6; outline-offset: 4px; }
+
 /* Small desktop and below: cards flow in a fluid grid */
 @media screen and (max-width: 1200px) {
   .container-left, .container-left__action { flex: 1 1 0; min-width: 0; }
