@@ -1,0 +1,137 @@
+// Page translation: English, Korean, Japanese.
+// To add or fix a wording, edit the list: "English": ["Korean", "Japanese"].
+// Each Korean and each Japanese wording must be unique within the list.
+var TRANSLATIONS = {
+  // Header and toolbar
+  "Banner Management Dark": ["배너 관리 다크", "バナー管理ダーク"],
+  "Search": ["검색", "検索"],
+  "Ascending": ["오름차순", "昇順"],
+  "Descending": ["내림차순", "降順"],
+  "Sort ascending": ["오름차순으로 정렬", "昇順に並べ替え"],
+  "Sort descending": ["내림차순으로 정렬", "降順に並べ替え"],
+  "App on or off": ["앱 켜기/끄기", "アプリのオン/オフ"],
+  "The app is off. Turn on the switch above to use it.": ["앱이 꺼져 있습니다. 사용하려면 위의 스위치를 켜세요.", "アプリはオフです。使用するには上のスイッチをオンにしてください。"],
+  "Delete": ["삭제", "削除"],
+  "Edit": ["편집", "編集"],
+  "Disable": ["비활성화", "無効にする"],
+  "Deploy": ["배포", "公開"],
+  "Preview": ["미리보기", "プレビュー"],
+  "Create Banner Groups": ["배너 그룹 만들기", "バナーグループを作成"],
+  "Add Banner Image": ["배너 이미지 추가", "バナー画像を追加"],
+  // Delete popup and notifications
+  "Cancel": ["취소", "キャンセル"],
+  "Are you sure you want to delete the selected banner group/s?": ["선택한 배너 그룹을 삭제하시겠습니까?", "選択したバナーグループを削除しますか？"],
+  "Are you sure you want to delete the selected banner image/s?": ["선택한 배너 이미지를 삭제하시겠습니까?", "選択したバナー画像を削除しますか？"],
+  "Selected banner group/s successfully deleted.": ["선택한 배너 그룹이 삭제되었습니다.", "選択したバナーグループを削除しました。"],
+  "Selected banner images/s successfully deleted.": ["선택한 배너 이미지가 삭제되었습니다.", "選択したバナー画像を削除しました。"],
+  // Information panel
+  "Information": ["정보", "情報"],
+  "Group name": ["그룹 이름", "グループ名"],
+  "Date created": ["생성일", "作成日"],
+  "Widget code": ["위젯 코드", "ウィジェットコード"],
+  "Dimensions (px)": ["크기 (px)", "サイズ (px)"],
+  "Number of banner": ["배너 수", "バナー数"],
+  "Location": ["위치", "表示場所"],
+  "Status": ["상태", "ステータス"],
+  "Enable": ["활성", "有効"],
+  // Cards
+  "Used": ["사용 중", "使用中"],
+  "Contrast Stitch Flap": ["배색 스티치 플랩", "配色ステッチフラップ"],
+  "Half Sleeve Pocket": ["반소매 포켓", "半袖ポケット"],
+  "Weekly Outfit": ["주간 코디", "週間コーデ"],
+  "Beautiful Dress": ["아름다운 드레스", "美しいドレス"],
+  "Print Accent Drop": ["프린트 포인트 드롭", "プリントアクセントドロップ"],
+  "Blouses": ["블라우스", "ブラウス"],
+  "Cardigans Clothing": ["가디건", "カーディガン"],
+  "Jackets": ["재킷", "ジャケット"],
+  "Printed Shirts": ["프린트 셔츠", "プリントシャツ"],
+  "Monthly Sale": ["월간 세일", "マンスリーセール"],
+  "Summer Outfit": ["여름 코디", "夏コーデ"],
+  "Heathered Extended": ["헤더 익스텐디드", "ヘザーエクステンデッド"],
+  "Banner 001": ["배너 001", "バナー 001"],
+  "Banner 002": ["배너 002", "バナー 002"],
+  "Banner 003": ["배너 003", "バナー 003"],
+  "Banner 004": ["배너 004", "バナー 004"],
+  "Banner 005": ["배너 005", "バナー 005"]
+};
+
+var pageLanguage = "en";
+
+var translatePage = (function() {
+  var column = { ko: 0, ja: 1 };
+  var toEnglish = {}; // any wording -> its English key
+  Object.keys(TRANSLATIONS).forEach(function(en) {
+    toEnglish[en] = en;
+    TRANSLATIONS[en].forEach(function(word) { toEnglish[word] = en; });
+  });
+
+  function translate(text) {
+    var en = toEnglish[text.replace(/\s+/g, " ").trim()];
+    if (!en) return null;
+    return pageLanguage === "en" ? en : TRANSLATIONS[en][column[pageLanguage]];
+  }
+
+  // "May 18, 2019" or "May 18, 2019 ~ June 1, 2019"
+  var englishDate = /^[A-Z][a-z]+ \d{1,2}, \d{4}( ~ [A-Z][a-z]+ \d{1,2}, \d{4})?$/;
+  function formatDates(en) {
+    if (pageLanguage === "en") return en;
+    return en.split(" ~ ").map(function(part) {
+      var d = new Date(part);
+      return pageLanguage === "ko"
+        ? d.getFullYear() + "년 " + (d.getMonth() + 1) + "월 " + d.getDate() + "일"
+        : d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDate() + "日";
+    }).join(" ~ ");
+  }
+
+  return function() {
+    document.documentElement.lang = pageLanguage;
+    document.title = translate(document.title) || document.title;
+
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    var node, parent, text;
+    while ((node = walker.nextNode())) {
+      parent = node.parentNode;
+      if (parent.nodeName === "SCRIPT" || !node.nodeValue.trim()) continue;
+      text = node.nodeValue.trim();
+      if (englishDate.test(text)) parent.setAttribute("data-date-en", text);
+      if (parent.hasAttribute("data-date-en")) {
+        text = formatDates(parent.getAttribute("data-date-en"));
+      } else {
+        text = translate(text);
+      }
+      if (text && text !== node.nodeValue) node.nodeValue = text;
+    }
+
+    ["placeholder", "aria-label"].forEach(function(name) {
+      document.querySelectorAll("[" + name + "]").forEach(function(el) {
+        var value = translate(el.getAttribute(name));
+        if (value) el.setAttribute(name, value);
+      });
+    });
+  };
+})();
+
+// Language menu in the header
+$(function() {
+  var KEY = "bannerManagement.language"; // remembered, so the other page matches
+  var codes = { "0": "en", "1": "en", "2": "ko", "3": "ja" };
+  var menu = $(".header .custom-select");
+  var select = menu.find("select");
+  var saved = null;
+
+  try { saved = localStorage.getItem(KEY); } catch (e) {}
+  var index = { ko: 2, ja: 3 }[saved] || 1;
+  select.prop("selectedIndex", index);
+  menu.find(".select-selected").text(select.find("option").eq(index).text());
+  menu.find(".select-items li").removeClass("same-as-selected").eq(index - 1).addClass("same-as-selected");
+
+  function applyLanguage() {
+    pageLanguage = codes[select.val()] || "en";
+    translatePage();
+  }
+  select.on("change", function() {
+    applyLanguage();
+    try { localStorage.setItem(KEY, pageLanguage); } catch (e) {}
+  });
+  applyLanguage();
+});

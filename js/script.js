@@ -73,6 +73,7 @@ $(function() {
     $("body").toggleClass("app-off", !on);
     parts.prop("inert", !on); // blocks clicks, typing and keyboard focus
     notice.text(on ? "" : "The app is off. Turn on the switch above to use it.");
+    translatePage();
     if (!on) $(".toast-notif").stop(true, true).hide();
   }
 
@@ -93,29 +94,26 @@ $(function() {
   var sortSelect = $(".sort-select select");
   var list = $(".bannergroup-holder > ul");
 
-  function cardDate(card) {
+  // Keep the English date and name of each card, so the order is the same in every language
+  list.children("li").each(function() {
     // Banner images show a range ("May 18, 2019 ~ June 1, 2019"): use its start
-    return Date.parse($(card).find(".folder__date").text().split("~")[0]) || 0;
-  }
-  function cardName(card) {
-    return $(card).find(".folder_title").text().trim();
-  }
+    $(this).data({
+      sortDate: Date.parse($(this).find(".folder__date").text().split("~")[0]) || 0,
+      sortName: $(this).find(".folder_title").text().trim()
+    });
+  });
 
   function isDescending() {
-    return sortSelect.find("option:selected").text() === "Descending";
+    return sortSelect.val() === "2";
   }
 
   // The icon shows the current order, and clicking it switches the order
   var sortToggle = $('<button type="button" class="sort-toggle"></button>').appendTo(".sort-select");
   sortToggle.on("click", function() {
-    var next = isDescending() ? "Ascending" : "Descending";
-    sortSelect.prop("selectedIndex", sortSelect.find("option").filter(function() {
-      return $(this).text() === next;
-    }).first().index());
-    $(".sort-select .select-selected").text(next);
-    $(".sort-select .select-items li").removeClass("same-as-selected").filter(function() {
-      return $(this).text() === next;
-    }).addClass("same-as-selected");
+    var index = isDescending() ? 1 : 2; // options: 1 = Ascending, 2 = Descending
+    sortSelect.prop("selectedIndex", index);
+    $(".sort-select .select-selected").text(sortSelect.find("option").eq(index).text());
+    $(".sort-select .select-items li").removeClass("same-as-selected").eq(index - 1).addClass("same-as-selected");
     sortSelect.trigger("change");
   });
 
@@ -126,11 +124,12 @@ $(function() {
       .attr("aria-label", direction === -1 ? "Sort ascending" : "Sort descending");
     var cards = list.children("li").get();
     cards.sort(function(a, b) {
-      var order = cardDate(a) - cardDate(b) ||
-        cardName(a).localeCompare(cardName(b), undefined, { numeric: true });
+      var order = $(a).data("sortDate") - $(b).data("sortDate") ||
+        $(a).data("sortName").localeCompare($(b).data("sortName"), "en", { numeric: true });
       return order * direction;
     });
     list.append(cards); // moves the cards, so ticked boxes stay ticked
+    translatePage();
   }
 
   sortSelect.on("change", sortCards);
