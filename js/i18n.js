@@ -44,6 +44,7 @@ var TRANSLATIONS = {
   "Upload images": ["이미지 업로드", "画像をアップロード"],
   "Save": ["저장", "保存"],
   "Remove image": ["이미지 제거", "画像を取り除く"],
+  "Enable the group first": ["먼저 그룹을 활성화하세요", "先にグループを有効にしてください"],
   "Select one group to edit": ["편집할 그룹을 하나만 선택하세요", "編集するグループを1つ選択してください"],
   "Banner group successfully updated.": ["배너 그룹이 수정되었습니다.", "バナーグループを更新しました。"],
   "Enter a group name.": ["그룹 이름을 입력하세요.", "グループ名を入力してください。"],

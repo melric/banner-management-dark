@@ -332,9 +332,13 @@ function updateDisableButton() {
   var button = $(".toggleItemsBanner");
   button.find("img").attr("src", enable ? "images/enable-icon.svg" : "images/disable-icon.svg");
   button.find(".action-txt").text(enable ? "Enable" : "Disable");
-  $(".editItemsBanner").prop("disabled", groups.length !== 1)
-    .attr("title", groups.length > 1 ? "Select one group to edit" : null);
-  $(".previewItemsBanner").prop("disabled", groups.not(".is-disabled").length === 0);
+
+  // Disabled groups can't be deleted, edited, deployed or previewed
+  var usable = groups.not(".is-disabled").length;
+  var hint = groups.length && !usable ? "Enable the group first" : null;
+  $(".delItemsBanner, .deployItemsBanner, .previewItemsBanner").prop("disabled", !usable).attr("title", hint);
+  $(".editItemsBanner").prop("disabled", groups.length !== 1 || !usable)
+    .attr("title", hint || (groups.length > 1 ? "Select one group to edit" : null));
   translatePage();
 }
 
@@ -438,7 +442,7 @@ $(function(){
   $(".btn-delete__group").on("click",function(){
     $(".child:checkbox").each(function() {
        if ($(this).is(":checked")) {
-          $('.child:checked').parent().parent().remove();
+          $('.child:checked').closest('li').not('.is-disabled').remove(); // disabled groups stay
           updateSelection();
           $('.modal__delete--group').hide();
           $('.modal__delete--images').hide();
@@ -461,7 +465,7 @@ $(function(){
   $(".btn-delete__images").on("click",function(){
     $(".child:checkbox").each(function() {
        if ($(this).is(":checked")) {
-          $('.child:checked').parent().parent().remove();
+          $('.child:checked').closest('li').not('.is-disabled').remove(); // disabled groups stay
           updateSelection();
           $('.modal__delete--group').hide();
           $('.modal__delete--images').hide();
