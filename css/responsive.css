@@ -52,7 +52,7 @@ img { max-width: 100%; }
 .bannergroup-holder ul li .folder-icon { flex: none; }
 .bannergroup-holder ul li .folder-icon img { object-fit: cover; }
 .toast-notif .toast-notif__box .toast-text { flex: 1; }
-.action-btn:disabled, .action-btn__block:disabled { opacity: .4; cursor: not-allowed; }
+.action-btn:disabled, .action-btn__block:disabled, .btn-create:disabled { opacity: .4; cursor: not-allowed; }
 
 /* Add Banner Image popup, in the style of the delete popup */
 .modal__form, .toast-notif__added, .toast-notif__edited { display: none; }

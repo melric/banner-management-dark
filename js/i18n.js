@@ -26,6 +26,7 @@ var TRANSLATIONS = {
   "Selected banner group/s successfully deleted.": ["선택한 배너 그룹이 삭제되었습니다.", "選択したバナーグループを削除しました。"],
   "Selected banner images/s successfully deleted.": ["선택한 배너 이미지가 삭제되었습니다.", "選択したバナー画像を削除しました。"],
   // Add banner image popup
+  "Unselect the banners first": ["먼저 배너 선택을 해제하세요", "先にバナーの選択を解除してください"],
   "Add a new banner image": ["새 배너 이미지 추가", "新しいバナー画像を追加"],
   "Choose an image": ["이미지 선택", "画像を選択"],
   "or drop it here": ["또는 여기에 놓으세요", "またはここにドロップ"],

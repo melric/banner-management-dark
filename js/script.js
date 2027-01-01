@@ -311,6 +311,8 @@ function updateSelection() {
     indeterminate: checked > 0 && checked < total
   });
   $(".bannergroup-holder").toggleClass("has-selection", checked > 0);
+  $(".addBannerImage").prop("disabled", checked > 0)
+    .attr("title", checked > 0 ? "Unselect the banners first" : null);
 
   if (checked > 0) {
     $(".action-holder").stop(true, true).fadeIn(100);
