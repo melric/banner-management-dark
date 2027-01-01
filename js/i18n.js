@@ -25,6 +25,19 @@ var TRANSLATIONS = {
   "Are you sure you want to delete the selected banner image/s?": ["선택한 배너 이미지를 삭제하시겠습니까?", "選択したバナー画像を削除しますか？"],
   "Selected banner group/s successfully deleted.": ["선택한 배너 그룹이 삭제되었습니다.", "選択したバナーグループを削除しました。"],
   "Selected banner images/s successfully deleted.": ["선택한 배너 이미지가 삭제되었습니다.", "選択したバナー画像を削除しました。"],
+  // Add banner image popup
+  "Add a new banner image": ["새 배너 이미지 추가", "新しいバナー画像を追加"],
+  "Choose an image": ["이미지 선택", "画像を選択"],
+  "or drop it here": ["또는 여기에 놓으세요", "またはここにドロップ"],
+  "Start date": ["시작일", "開始日"],
+  "End date": ["종료일", "終了日"],
+  "Add": ["추가", "追加"],
+  "Banner image successfully added.": ["배너 이미지가 추가되었습니다.", "バナー画像を追加しました。"],
+  "Choose an image first.": ["먼저 이미지를 선택하세요.", "先に画像を選択してください。"],
+  "This file can't be opened as an image. Try a JPG or PNG.": ["이 파일은 이미지로 열 수 없습니다. JPG 또는 PNG를 사용하세요.", "このファイルは画像として開けません。JPGかPNGをお試しください。"],
+  "Enter a banner name.": ["배너 이름을 입력하세요.", "バナー名を入力してください。"],
+  "Enter the start and end dates.": ["시작일과 종료일을 입력하세요.", "開始日と終了日を入力してください。"],
+  "The end date can't be before the start date.": ["종료일은 시작일보다 빠를 수 없습니다.", "終了日は開始日より前にできません。"],
   // Information panel
   "Information": ["정보", "情報"],
   "Group name": ["그룹 이름", "グループ名"],
@@ -54,11 +67,7 @@ var TRANSLATIONS = {
   "Monthly Sale": ["월간 세일", "マンスリーセール"],
   "Summer Outfit": ["여름 코디", "夏コーデ"],
   "Heathered Extended": ["헤더 익스텐디드", "ヘザーエクステンデッド"],
-  "Banner 001": ["배너 001", "バナー 001"],
-  "Banner 002": ["배너 002", "バナー 002"],
-  "Banner 003": ["배너 003", "バナー 003"],
-  "Banner 004": ["배너 004", "バナー 004"],
-  "Banner 005": ["배너 005", "バナー 005"]
+  "Banner": ["배너", "バナー"] // also used for "Banner 001", "Banner 002" and so on
 };
 
 var pageLanguage = "en";
@@ -72,6 +81,8 @@ var translatePage = (function() {
   });
 
   function translate(text) {
+    var numbered = text.trim().match(/^(Banner|배너|バナー) (\d+)$/);
+    if (numbered) return translate("Banner") + " " + numbered[2];
     var en = toEnglish[text.replace(/\s+/g, " ").trim()];
     if (!en) return null;
     return pageLanguage === "en" ? en : TRANSLATIONS[en][column[pageLanguage]];

@@ -45,6 +45,50 @@ img { max-width: 100%; }
 .on-off-switch:after { content: ""; position: absolute; inset: -14px -8px; cursor: pointer; } /* larger tap area */
 .on-off-switch input:focus-visible + .switch-slider { outline: 2px solid #c0cbe6; outline-offset: 4px; }
 
+/* Three equal columns on wide screens, for any number of cards */
+.bannergroup-holder ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 17px; }
+.bannergroup-holder ul:after { display: none; }
+.bannergroup-holder ul li:nth-child(n) { float: none; width: auto; margin: 0; }
+.bannergroup-holder ul li .folder-icon { flex: none; }
+.bannergroup-holder ul li .folder-icon img { object-fit: cover; }
+.toast-notif .toast-notif__box .toast-text { flex: 1; }
+.action-btn:disabled, .action-btn__block:disabled { opacity: .4; cursor: not-allowed; }
+
+/* Add Banner Image popup, in the style of the delete popup */
+.modal__add--image, .toast-notif__added { display: none; }
+.modal__add--image .modal-container { align-items: flex-start; overflow-y: auto; padding: 71px 16px 16px; }
+.add-form { width: 100%; max-width: 420px; margin: auto; }
+.add-form .modal_icon--del img { width: 94px; height: 94px; margin-top: 8px; }
+.add-form .modal_content { padding-bottom: 20px; }
+.add-title { font-size: 16px; margin-bottom: 16px; }
+.drop-zone {
+  display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden;
+  height: 130px; margin-bottom: 16px; cursor: pointer; text-align: center;
+  background: #f0f3fa; border: 2px dashed #c8d2ea; border-radius: 4px; transition: border-color 100ms, background 100ms;
+}
+.drop-zone:hover, .drop-zone.is-over { border-color: #8369fb; background: #ebe8fe; }
+.drop-zone input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 0; }
+.drop-zone:focus-within { border-color: #8369fb; }
+.drop-zone.has-image { border-style: solid; }
+.drop-zone.has-image .drop-text { display: none; }
+.drop-preview { width: 100%; height: 100%; object-fit: contain; }
+.drop-preview[hidden] { display: none; }
+.drop-text strong { display: block; color: #6e50fa; font-weight: 500; }
+.drop-text span { color: #5b6480; font-size: 13px; }
+.add-field { display: block; margin-bottom: 14px; min-width: 0; }
+.add-field > span { display: block; color: #5b6480; font-size: 13px; line-height: 20px; margin-bottom: 4px; }
+.add-field input {
+  box-sizing: border-box; display: block; width: 100%; min-width: 0; height: 40px; padding: 0 10px; margin: 0;
+  -webkit-appearance: none; appearance: none; color-scheme: light;
+  background: #fff; border: 1px solid #c8d2ea; border-radius: 4px; color: #25293a; font: 400 14px "Heebo", sans-serif; outline: none;
+}
+.add-field input:focus { border-color: #8369fb; box-shadow: 0 0 0 2px rgba(131, 105, 251, .25); }
+.add-field input[aria-invalid], .drop-zone:has([aria-invalid]) { border-color: #E1184C; }
+.add-dates { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.add-error { color: #c4123f; font-size: 13px; line-height: 18px; }
+.add-error:empty { display: none; }
+@media screen and (max-width: 640px) { .add-field input { font-size: 16px; } }
+
 /* Small desktop and below: cards flow in a fluid grid */
 @media screen and (max-width: 1200px) {
   .container-left, .container-left__action { flex: 1 1 0; min-width: 0; }

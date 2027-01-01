@@ -43,6 +43,39 @@
         </div>
       </div>
     </div>
+    <div class="modal modal__add--image" role="dialog" aria-modal="true" aria-labelledby="add-title">
+      <div class="modal-container">
+        <form class="modal_box--sm add-form" novalidate><span class="modal_icon--del"><img src="images/add-image.svg" alt=""></span>
+          <div class="modal_content">
+            <p class="center-text add-title" id="add-title">Add a new banner image</p>
+            <label class="drop-zone">
+              <input type="file" id="add-file" accept="image/*" aria-describedby="add-error">
+              <img class="drop-preview" alt="" hidden>
+              <span class="drop-text"><strong>Choose an image</strong><span>or drop it here</span></span>
+            </label>
+            <label class="add-field" for="add-name"><span>Banner name</span>
+              <input type="text" id="add-name" maxlength="40" autocomplete="off">
+            </label>
+            <div class="add-dates">
+              <label class="add-field" for="add-start"><span>Start date</span>
+                <input type="date" id="add-start">
+              </label>
+              <label class="add-field" for="add-end"><span>End date</span>
+                <input type="date" id="add-end">
+              </label>
+            </div>
+            <p class="add-error" id="add-error" role="alert"></p>
+          </div>
+          <div class="modal_btn--holder">
+            <button class="btn-cancel mgn-right" type="button" ripple>Cancel</button>
+            <button class="btn-delete" type="submit" ripple>Add</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="toast-notif toast-notif__added" role="status">
+      <div class="toast-notif__box"><span class="toast-text">Banner image successfully added.</span><span class="x-icon"><img src="images/x-icon.svg"></span></div>
+    </div>
     <div class="toast-notif toast-notif__group">
       <div class="toast-notif__box"><span class="toast-text">Selected banner group/s successfully deleted.</span><span class="x-icon"><img src="images/x-icon.svg"></span></div>
     </div>
