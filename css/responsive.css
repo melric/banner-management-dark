@@ -18,6 +18,18 @@ img { max-width: 100%; }
 .sort-toggle:focus-visible { outline: 2px solid #8369fb; }
 .sort-toggle.is-descending { transform: scaleY(-1); }
 
+/* Disabled groups: greyed out and not openable. The checkbox and switch still work. */
+.bannergroup-holder ul li .folder-icon,
+.bannergroup-holder ul li .folder_title,
+.bannergroup-holder ul li .folder__date { transition: opacity 200ms, filter 200ms; }
+.bannergroup-holder ul li.is-disabled,
+.bannergroup-holder ul li.is-disabled:hover { background: #1d2130; }
+.bannergroup-holder ul li.is-disabled .folder-icon { opacity: .3; filter: grayscale(1); }
+.bannergroup-holder ul li.is-disabled .folder_title,
+.bannergroup-holder ul li.is-disabled .folder__date { opacity: .5; }
+.bannergroup-holder ul li.is-disabled .link-icon,
+.bannergroup-holder ul li.is-disabled:hover .link-icon { display: none; }
+
 /* The group shown in the Information panel */
 .bannergroup-holder ul li.is-active { border-color: #8369fb; }
 

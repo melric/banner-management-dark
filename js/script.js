@@ -156,7 +156,44 @@ function updateSelection() {
   } else {
     $(".action-holder").stop(true, true).fadeOut(100);
   }
+  updateDisableButton();
 }
+
+// Disable / Enable button: works on the ticked groups
+function tickedGroups() {
+  return $(".child:checked").closest("li").has(".status-switch");
+}
+
+// Offers "Enable" only when every ticked group is already disabled
+function updateDisableButton() {
+  var groups = tickedGroups();
+  var enable = groups.length > 0 && groups.not(".is-disabled").length === 0;
+  var button = $(".toggleItemsBanner");
+  button.find("img").attr("src", enable ? "images/enable-icon.svg" : "images/disable-icon.svg");
+  button.find(".action-txt").text(enable ? "Enable" : "Disable");
+  translatePage();
+}
+
+// Greys out each group whose green switch is off, and blocks its link
+function updateDisabledGroups() {
+  $(".bannergroup-holder li").has(".status-switch").each(function() {
+    var off = !$(this).find(".status-switch input").prop("checked");
+    $(this).toggleClass("is-disabled", off).find(".link-icon").prop("inert", off);
+  });
+  updateDisableButton();
+}
+
+$(function() {
+  $(".bannergroup-holder").on("change", ".status-switch input", updateDisabledGroups);
+  $(".toggleItemsBanner").on("click", function() {
+    var groups = tickedGroups();
+    var enable = groups.not(".is-disabled").length === 0;
+    groups.find(".status-switch input").prop("checked", enable);
+    updateDisabledGroups();
+    $(document).trigger("groupstatuschange");
+  });
+  updateDisabledGroups();
+});
 
 $(function() {
   $("#parent").on("change", function() {
@@ -280,39 +317,75 @@ $(function(){
 
 });
 
-// Information panel: shows the group under the pointer (banner groups page)
+// Information panel: shows the card under the pointer.
+// Groups page: the group. Banner images page: the banner, plus the group that was opened.
 $(function() {
+  var KEY = "bannerManagement.openGroup"; // the opened group, passed to the banner images page
   var list = $(".bannergroup-holder > ul");
   var panel = $(".info-content");
-  if (!panel.find("[data-info]").length) return;
+  var isBannerPage = panel.find('[data-info="banner"]').length > 0;
+  var openGroup = {
+    name: "Contrast Stitch Flap",
+    widget: "banner-product-mngt-display001",
+    size: "200 x 200",
+    location: "PC"
+  };
 
-  function setInfo(name, value) {
-    panel.find('[data-info="' + name + '"]').removeAttr("data-date-en").text(value);
+  if (isBannerPage) {
+    try { $.extend(openGroup, JSON.parse(localStorage.getItem(KEY))); } catch (e) {}
   }
 
-  function showGroup(card) {
+  function groupInfo(card) {
+    return {
+      name: card.data("sortName"),
+      date: card.find(".folder__date").attr("data-date-en"),
+      widget: card.attr("data-widget"),
+      size: card.attr("data-size"),
+      count: card.attr("data-count"),
+      location: card.attr("data-location"),
+      status: card.find(".status-switch input").prop("checked") ? "Enabled" : "Disabled"
+    };
+  }
+
+  function bannerInfo(card) {
+    var name = card.data("sortName");
+    return {
+      banner: name,
+      name: openGroup.name,
+      date: card.find(".folder__date").attr("data-date-en"),
+      code: openGroup.widget + "-" + name.replace(/\D/g, ""),
+      size: openGroup.size,
+      location: openGroup.location,
+      status: card.find(".use-status").text()
+    };
+  }
+
+  function showCard(card) {
     list.children().removeClass("is-active");
     card.addClass("is-active");
-    var found = card.length > 0;
-    setInfo("name", found ? card.find(".folder_title").text() : "-");
-    setInfo("date", found ? card.find(".folder__date").attr("data-date-en") || card.find(".folder__date").text() : "-");
-    ["widget", "size", "count", "location"].forEach(function(name) {
-      setInfo(name, found ? card.attr("data-" + name) : "-");
+    var info = !card.length ? {} : isBannerPage ? bannerInfo(card) : groupInfo(card);
+    panel.find("[data-info]").each(function() {
+      $(this).removeAttr("data-date-en").text(info[$(this).attr("data-info")] || "-");
     });
-    setInfo("status", !found ? "-" : card.find(".status-switch input").prop("checked") ? "Enable" : "Disabled");
     translatePage();
   }
 
-  // The last group stays shown after the pointer leaves, so Preview can still be reached
+  // The last card stays shown after the pointer leaves, so Preview can still be reached
   list.on("mouseenter focusin click", "> li", function() {
-    if (!$(this).hasClass("is-active")) showGroup($(this));
+    if (!$(this).hasClass("is-active")) showCard($(this));
   });
   list.on("change", ".status-switch input", function() {
-    showGroup($(this).closest("li"));
+    showCard($(this).closest("li"));
   });
-  $(".btn-delete__group").on("click", function() {
-    if (!list.children(".is-active").length) showGroup(list.children().first());
+  $(document).on("groupstatuschange", function() {
+    showCard(list.children(".is-active"));
   });
-  showGroup(list.children().first());
+  $(".btn-delete__group, .btn-delete__images").on("click", function() {
+    if (!list.children(".is-active").length) showCard(list.children().first());
+  });
+  list.on("click auxclick", ".link-icon", function() {
+    try { localStorage.setItem(KEY, JSON.stringify(groupInfo($(this).closest("li")))); } catch (e) {}
+  });
+  showCard(list.children().first());
 });
 // End Information panel
