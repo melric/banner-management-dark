@@ -347,13 +347,28 @@ $(function() {
     };
   }
 
+  // Random-looking sample code, such as BNR-7K3QXD. The same banner always gets the same code.
+  function bannerCode(seed) {
+    var letters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no I, O, 0 or 1, which look alike
+    var hash = 2166136261;
+    var code = "";
+    for (var i = 0; i < seed.length; i++) {
+      hash = Math.imul(hash ^ seed.charCodeAt(i), 16777619);
+    }
+    for (var j = 0; j < 6; j++) {
+      hash = Math.imul(hash ^ (hash >>> 15), 2246822507) + j | 0;
+      code += letters.charAt(hash >>> 27);
+    }
+    return "BNR-" + code;
+  }
+
   function bannerInfo(card) {
     var name = card.data("sortName");
     return {
       banner: name,
       name: openGroup.name,
       date: card.find(".folder__date").attr("data-date-en"),
-      code: openGroup.widget + "-" + name.replace(/\D/g, ""),
+      code: bannerCode(openGroup.widget + name),
       size: openGroup.size,
       location: openGroup.location,
       status: card.find(".use-status").text()
