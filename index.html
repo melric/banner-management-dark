@@ -43,6 +43,52 @@
         </div>
       </div>
     </div>
+    <div class="modal modal__form modal__edit--group" role="dialog" aria-modal="true" aria-labelledby="edit-title">
+      <div class="modal-container">
+        <form class="modal_box--sm add-form" novalidate><span class="modal_icon--del"><img src="images/edit-group.svg" alt=""></span>
+          <div class="modal_content">
+            <p class="center-text add-title" id="edit-title">Edit banner group</p>
+            <label class="add-field" for="edit-name"><span>Group name</span>
+              <input type="text" id="edit-name" maxlength="40" autocomplete="off">
+            </label>
+            <div class="add-dates">
+              <label class="add-field" for="edit-count"><span>Number of banner</span>
+                <input type="number" id="edit-count" min="0" max="9999" step="1" inputmode="numeric">
+              </label>
+              <div class="add-field"><span>Banner images</span>
+                <label class="drop-zone upload-zone">
+                  <input type="file" id="edit-files" accept="image/*" multiple>
+                  <span class="drop-text"><strong>Upload images</strong></span>
+                </label>
+              </div>
+            </div>
+            <ul class="upload-list"></ul>
+            <div class="add-dates">
+              <fieldset class="add-field segmented"><legend>Location</legend>
+                <div class="segments">
+                  <label><input type="radio" name="edit-location" value="PC"><span>PC</span></label>
+                  <label><input type="radio" name="edit-location" value="Mobile"><span>Mobile</span></label>
+                </div>
+              </fieldset>
+              <fieldset class="add-field segmented"><legend>Status</legend>
+                <div class="segments">
+                  <label><input type="radio" name="edit-status" value="Enabled"><span>Enabled</span></label>
+                  <label><input type="radio" name="edit-status" value="Disabled"><span>Disabled</span></label>
+                </div>
+              </fieldset>
+            </div>
+            <p class="add-error" id="edit-error" role="alert"></p>
+          </div>
+          <div class="modal_btn--holder">
+            <button class="btn-cancel mgn-right" type="button" ripple>Cancel</button>
+            <button class="btn-delete" type="submit" ripple>Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="toast-notif toast-notif__edited" role="status">
+      <div class="toast-notif__box"><span class="toast-text">Banner group successfully updated.</span><span class="x-icon"><img src="images/x-icon.svg"></span></div>
+    </div>
     <div class="toast-notif toast-notif__group">
       <div class="toast-notif__box"><span class="toast-text">Selected banner group/s successfully deleted.</span><span class="x-icon"><img src="images/x-icon.svg"></span></div>
     </div>
@@ -101,7 +147,7 @@
               <ul class="action-holder">
                 <li>
                   <button class="action-btn delItemsBanner" type="button" ripple><img src="images/trash-icon.svg"><span class="action-txt">Delete</span></button>
-                  <button class="action-btn" type="button" ripple><img src="images/edit-icon.svg"><span class="action-txt">Edit</span></button>
+                  <button class="action-btn editItemsBanner" type="button" ripple><img src="images/edit-icon.svg"><span class="action-txt">Edit</span></button>
                   <button class="action-btn toggleItemsBanner" type="button" ripple><img src="images/disable-icon.svg"><span class="action-txt">Disable</span></button>
                   <button class="action-btn" type="button" ripple><img src="images/rocket-icon.svg"><span class="action-txt">Deploy</span></button>
                   <button class="action-btn previewItemsBanner" type="button" ripple><img src="images/picture-icon.svg"><span class="action-txt">Preview</span></button>

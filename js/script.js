@@ -61,6 +61,167 @@ function closeAllSelect(elmnt) {
 document.addEventListener("click", closeAllSelect);
 // End Custom Select
 
+// Saved changes. Kept in this browser only, because the app has no database.
+var GROUPS_KEY = "bannerManagement.groups";   // edits: { widget code: { name, count, location, on } }
+var BANNERS_KEY = "bannerManagement.banners"; // added images: { widget code: [{ id, name, dates, size, src }] }
+var OPEN_GROUP_KEY = "bannerManagement.openGroup"; // the group shown on the banner images page
+var memoryStore = {}; // used when the browser blocks storage
+
+function readStore(key) {
+  try { return JSON.parse(localStorage.getItem(key)) || memoryStore[key] || {}; } catch (e) { return memoryStore[key] || {}; }
+}
+// Returns false only when the storage is full
+function writeStore(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch (e) {
+    if (e && (e.name === "QuotaExceededError" || e.name === "NS_ERROR_DOM_QUOTA_REACHED")) return false;
+    memoryStore[key] = value;
+  }
+  return true;
+}
+
+function readOpenGroup() {
+  var group = $.extend({
+    name: "Contrast Stitch Flap",
+    widget: "banner-product-mngt-display001",
+    size: "200 x 200",
+    count: "20",
+    location: "PC"
+  }, readStore(OPEN_GROUP_KEY));
+  return $.extend(group, readStore(GROUPS_KEY)[group.widget]);
+}
+
+function saveGroup(card) {
+  var groups = readStore(GROUPS_KEY);
+  groups[card.attr("data-widget")] = {
+    name: card.data("sortName"),
+    count: card.attr("data-count"),
+    location: card.attr("data-location"),
+    on: card.find(".status-switch input").prop("checked")
+  };
+  return writeStore(GROUPS_KEY, groups);
+}
+
+// Adds images to a group. Returns false when the storage is full.
+function saveBanners(widget, banners) {
+  var all = readStore(BANNERS_KEY);
+  all[widget] = (all[widget] || []).concat(banners);
+  return writeStore(BANNERS_KEY, all);
+}
+
+function changeBannerCount(difference) {
+  var group = readOpenGroup();
+  var groups = readStore(GROUPS_KEY);
+  groups[group.widget] = $.extend({}, groups[group.widget], {
+    count: String(Math.max(0, Number(group.count) + difference))
+  });
+  writeStore(GROUPS_KEY, groups);
+}
+
+// Shrinks a picture so it fits in the browser's storage. Gives { src, size }, or null if it isn't an image.
+function prepareImage(file, done) {
+  var url = URL.createObjectURL(file);
+  var picture = new Image();
+  picture.onload = function() {
+    var width = picture.naturalWidth || 300;
+    var height = picture.naturalHeight || 150;
+    var scale = Math.min(1, 640 / Math.max(width, height));
+    var canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(width * scale));
+    canvas.height = Math.max(1, Math.round(height * scale));
+    var context = canvas.getContext("2d");
+    context.fillStyle = "#fff"; // behind transparent pictures
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(picture, 0, 0, canvas.width, canvas.height);
+    URL.revokeObjectURL(url);
+    done({ src: canvas.toDataURL("image/jpeg", 0.82), size: width + " x " + height });
+  };
+  picture.onerror = function() {
+    URL.revokeObjectURL(url);
+    done(null);
+  };
+  picture.src = url;
+}
+
+function padNumber(number, length) {
+  return String(number).padStart(length, "0");
+}
+function englishDate(date) {
+  return date.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+}
+function newId() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+}
+
+function buildBannerCard(banner) {
+  var card = $(
+    '<li><label class="checkbox-holder checkbox-hidden"><input class="child" type="checkbox"><span class="checkmark"></span></label>' +
+    '<div class="folder-icon"><img alt=""></div>' +
+    '<div class="folder-info"><span class="use-status">Used</span><span class="folder_title"></span><span class="folder__date"></span></div></li>'
+  );
+  card.attr({ "data-size": banner.size, "data-added": banner.id });
+  card.find(".folder-icon img").attr("src", banner.src);
+  card.find(".folder_title").text(banner.name);
+  card.find(".folder__date").text(banner.dates);
+  return card.data({
+    sortName: banner.name,
+    sortDate: Date.parse(banner.dates.split("~")[0]),
+    codeSeed: banner.id
+  });
+}
+
+// Opens and closes the form popups
+function openFormModal(modal, focusField) {
+  $(".toast-notif").stop(true, true).hide();
+  modal.show().find(".modal-container").scrollTop(0);
+  $("body").css("overflow", "hidden");
+  $(".header, .content").prop("inert", true);
+  focusField.trigger("focus");
+}
+function closeFormModal(modal, opener) {
+  modal.hide();
+  $("body").css("overflow", "auto");
+  $(".header, .content").prop("inert", false);
+  opener.trigger("focus");
+}
+function showFormError(modal, message, field) {
+  modal.find(".add-error").text(message);
+  modal.find("[aria-invalid]").removeAttr("aria-invalid");
+  if (field) field.attr("aria-invalid", "true").trigger("focus");
+  translatePage();
+}
+
+$(function() {
+  // Escape closes an open form popup
+  $(document).on("keydown", function(e) {
+    if (e.key === "Escape") $(".modal__form:visible .btn-cancel").trigger("click");
+  });
+  $(".modal__form").on("dragover drop", function(e) { e.preventDefault(); }); // a missed drop must not open the file
+  $(".modal__form .drop-zone").on("dragover", function() { $(this).addClass("is-over"); })
+    .on("dragleave drop", function() { $(this).removeClass("is-over"); });
+  $(".toast-notif__added .x-icon, .toast-notif__edited .x-icon").on("click", function() {
+    $(this).closest(".toast-notif").stop(true, true).hide();
+  });
+
+  // Bring back saved changes
+  var groups = readStore(GROUPS_KEY);
+  $(".bannergroup-holder li[data-widget]").each(function() {
+    var saved = groups[$(this).attr("data-widget")];
+    if (!saved) return;
+    if (saved.name) $(this).find(".folder_title").text(saved.name);
+    if (saved.count) $(this).attr("data-count", saved.count);
+    if (saved.location) $(this).attr("data-location", saved.location);
+    if (typeof saved.on === "boolean") $(this).find(".status-switch input").prop("checked", saved.on);
+  });
+  if ($(".modal__add--image").length) {
+    (readStore(BANNERS_KEY)[readOpenGroup().widget] || []).forEach(function(banner) {
+      $(".bannergroup-holder > ul").append(buildBannerCard(banner));
+    });
+  }
+});
+// End Saved changes
+
 // App on/off switch in the header
 $(function() {
   var KEY = "bannerManagement.appOn"; // remembered, so the other page matches
@@ -98,7 +259,7 @@ $(function() {
   list.children("li").each(function() {
     // Banner images show a range ("May 18, 2019 ~ June 1, 2019"): use its start
     $(this).data({
-      sortDate: Date.parse($(this).find(".folder__date").text().split("~")[0]) || 0,
+      sortDate: Date.parse(($(this).find(".folder__date").attr("data-date-en") || $(this).find(".folder__date").text()).split("~")[0]) || 0,
       sortName: $(this).find(".folder_title").text().trim()
     });
   });
@@ -171,6 +332,8 @@ function updateDisableButton() {
   var button = $(".toggleItemsBanner");
   button.find("img").attr("src", enable ? "images/enable-icon.svg" : "images/disable-icon.svg");
   button.find(".action-txt").text(enable ? "Enable" : "Disable");
+  $(".editItemsBanner").prop("disabled", groups.length !== 1)
+    .attr("title", groups.length > 1 ? "Select one group to edit" : null);
   $(".previewItemsBanner").prop("disabled", groups.not(".is-disabled").length === 0);
   translatePage();
 }
@@ -185,11 +348,15 @@ function updateDisabledGroups() {
 }
 
 $(function() {
-  $(".bannergroup-holder").on("change", ".status-switch input", updateDisabledGroups);
+  $(".bannergroup-holder").on("change", ".status-switch input", function() {
+    updateDisabledGroups();
+    saveGroup($(this).closest("li"));
+  });
   $(".toggleItemsBanner").on("click", function() {
     var groups = tickedGroups();
     var enable = groups.not(".is-disabled").length === 0;
     groups.find(".status-switch input").prop("checked", enable);
+    groups.each(function() { saveGroup($(this)); });
     updateDisabledGroups();
     $(document).trigger("groupstatuschange");
   });
@@ -321,20 +488,10 @@ $(function(){
 // Information panel: shows the card under the pointer.
 // Groups page: the group. Banner images page: the banner, plus the group that was opened.
 $(function() {
-  var KEY = "bannerManagement.openGroup"; // the opened group, passed to the banner images page
   var list = $(".bannergroup-holder > ul");
   var panel = $(".info-content");
   var isBannerPage = panel.find('[data-info="banner"]').length > 0;
-  var openGroup = {
-    name: "Contrast Stitch Flap",
-    widget: "banner-product-mngt-display001",
-    size: "200 x 200",
-    location: "PC"
-  };
-
-  if (isBannerPage) {
-    try { $.extend(openGroup, JSON.parse(localStorage.getItem(KEY))); } catch (e) {}
-  }
+  var openGroup = readOpenGroup();
 
   function groupInfo(card) {
     return {
@@ -397,6 +554,9 @@ $(function() {
   $(document).on("groupstatuschange", function() {
     showCard(list.children(".is-active"));
   });
+  $(document).on("groupedited", function(e, card) {
+    showCard(card);
+  });
   // Preview opens the banner images page: toolbar = first ticked group, panel = group shown
   function openCard(card) {
     if (card.length) card.find(".link-icon")[0].click();
@@ -413,7 +573,7 @@ $(function() {
     if (!list.children(".is-active").length) showCard(list.children().first());
   });
   list.on("click auxclick", ".link-icon", function() {
-    try { localStorage.setItem(KEY, JSON.stringify(groupInfo($(this).closest("li")))); } catch (e) {}
+    writeStore(OPEN_GROUP_KEY, groupInfo($(this).closest("li")));
   });
   showCard(list.children().first());
 });
@@ -432,17 +592,14 @@ $(function() {
   var nameInput = $("#add-name");
   var startInput = $("#add-start");
   var endInput = $("#add-end");
-  var image = null; // { url, size } of the chosen picture
+  var image = null; // { src, size } of the chosen picture
 
-  function pad(number, length) {
-    return String(number).padStart(length, "0");
-  }
   function inputDate(date) {
-    return date.getFullYear() + "-" + pad(date.getMonth() + 1, 2) + "-" + pad(date.getDate(), 2);
+    return date.getFullYear() + "-" + padNumber(date.getMonth() + 1, 2) + "-" + padNumber(date.getDate(), 2);
   }
-  function englishDate(value) { // "2019-05-18" -> "May 18, 2019"
+  function fromInput(value) { // "2019-05-18" -> that day in the viewer's own time zone
     var p = value.split("-");
-    return new Date(p[0], p[1] - 1, p[2]).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+    return new Date(p[0], p[1] - 1, p[2]);
   }
   function nextName() {
     var highest = 0;
@@ -450,95 +607,41 @@ $(function() {
       var match = String($(this).data("sortName")).match(/^Banner (\d+)$/);
       if (match) highest = Math.max(highest, Number(match[1]));
     });
-    return { en: "Banner", ko: "배너", ja: "バナー" }[pageLanguage] + " " + pad(highest + 1, 3);
+    return { en: "Banner", ko: "배너", ja: "バナー" }[pageLanguage] + " " + padNumber(highest + 1, 3);
   }
 
-  function showError(message, field) {
-    $("#add-error").text(message);
-    modal.find("[aria-invalid]").removeAttr("aria-invalid");
-    if (field) field.attr("aria-invalid", "true").trigger("focus");
-    translatePage();
-  }
-
-  function clearImage(keepUrl) {
-    if (image && !keepUrl) URL.revokeObjectURL(image.url);
+  function clearImage() {
     image = null;
     fileInput.val("");
     preview.prop("hidden", true).removeAttr("src");
     zone.removeClass("has-image");
   }
-
   function useFile(file) {
     if (!file) return;
-    var url = URL.createObjectURL(file);
-    var test = new Image();
-    test.onload = function() {
+    prepareImage(file, function(result) {
       clearImage();
-      image = { url: url, size: test.naturalWidth + " x " + test.naturalHeight };
-      preview.attr("src", url).prop("hidden", false);
+      if (!result) return showFormError(modal, "This file can't be opened as an image. Try a JPG or PNG.", fileInput);
+      image = result;
+      preview.attr("src", result.src).prop("hidden", false);
       zone.addClass("has-image");
-      showError("");
-    };
-    test.onerror = function() {
-      URL.revokeObjectURL(url);
-      clearImage();
-      showError("This file can't be opened as an image. Try a JPG or PNG.", fileInput);
-    };
-    test.src = url;
+      showFormError(modal, "");
+    });
   }
 
-  function openModal() {
+  opener.on("click", function() {
     var start = new Date();
-    var end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 14);
     clearImage();
-    showError("");
+    showFormError(modal, "");
     nameInput.val(nextName());
     startInput.val(inputDate(start));
-    endInput.val(inputDate(end));
-    $(".toast-notif").stop(true, true).hide();
-    modal.show().find(".modal-container").scrollTop(0);
-    $("body").css("overflow", "hidden");
-    $(".header, .content").prop("inert", true);
-    fileInput.trigger("focus");
-  }
-  function closeModal() {
-    modal.hide();
-    $("body").css("overflow", "auto");
-    $(".header, .content").prop("inert", false);
-    opener.trigger("focus");
-  }
-
-  function addCard(name, dates) {
-    var card = $(
-      '<li><label class="checkbox-holder checkbox-hidden"><input class="child" type="checkbox"><span class="checkmark"></span></label>' +
-      '<div class="folder-icon"><img alt=""></div>' +
-      '<div class="folder-info"><span class="use-status">Used</span><span class="folder_title"></span><span class="folder__date"></span></div></li>'
-    );
-    card.attr("data-size", image.size);
-    card.find(".folder-icon img").attr("src", image.url);
-    card.find(".folder_title").text(name);
-    card.find(".folder__date").text(dates);
-    card.data({ sortName: name, sortDate: Date.parse(dates.split("~")[0]), codeSeed: name + Date.now() });
-    list.append(card);
-    $(".sort-select select").trigger("change"); // puts the card in its sorted place
-    updateSelection();
-    card.trigger("click"); // shows it in the Information panel
-    return card;
-  }
-
-  opener.on("click", openModal);
+    endInput.val(inputDate(new Date(start.getFullYear(), start.getMonth(), start.getDate() + 14)));
+    openFormModal(modal, fileInput);
+  });
   modal.find(".btn-cancel").on("click", function() {
     clearImage();
-    closeModal();
+    closeFormModal(modal, opener);
   });
-  $(document).on("keydown", function(e) {
-    if (e.key === "Escape" && modal.is(":visible")) modal.find(".btn-cancel").trigger("click");
-  });
-
   fileInput.on("change", function() { useFile(this.files[0]); });
-  modal.on("dragover drop", function(e) { e.preventDefault(); }); // a missed drop must not open the file
-  zone.on("dragover", function() { zone.addClass("is-over"); });
-  zone.on("dragleave drop", function() { zone.removeClass("is-over"); });
   zone.on("drop", function(e) { useFile(e.originalEvent.dataTransfer.files[0]); });
 
   modal.find("form").on("submit", function(e) {
@@ -546,19 +649,150 @@ $(function() {
     var name = nameInput.val().trim().replace(/^(배너|バナー) (?=\d+$)/, "Banner ");
     var start = startInput.val();
     var end = endInput.val();
-    if (!image) return showError("Choose an image first.", fileInput);
-    if (!name) return showError("Enter a banner name.", nameInput);
-    if (!start || !end) return showError("Enter the start and end dates.", start ? endInput : startInput);
-    if (end < start) return showError("The end date can't be before the start date.", endInput);
+    if (!image) return showFormError(modal, "Choose an image first.", fileInput);
+    if (!name) return showFormError(modal, "Enter a banner name.", nameInput);
+    if (!start || !end) return showFormError(modal, "Enter the start and end dates.", start ? endInput : startInput);
+    if (end < start) return showFormError(modal, "The end date can't be before the start date.", endInput);
 
-    var card = addCard(name, englishDate(start) + " ~ " + englishDate(end));
-    clearImage(true); // the card still uses the picture
-    closeModal();
+    var banner = {
+      id: newId(),
+      name: name,
+      dates: englishDate(fromInput(start)) + " ~ " + englishDate(fromInput(end)),
+      size: image.size,
+      src: image.src
+    };
+    if (!saveBanners(readOpenGroup().widget, [banner])) {
+      return showFormError(modal, "The browser's storage is full. Use fewer images.", fileInput);
+    }
+    changeBannerCount(1);
+
+    var card = buildBannerCard(banner);
+    list.append(card);
+    $(".sort-select select").trigger("change"); // puts the card in its sorted place
+    updateSelection();
+    clearImage();
+    closeFormModal(modal, opener);
+    card.trigger("click"); // shows it in the Information panel
     card[0].scrollIntoView({ block: "nearest" });
     $(".toast-notif__added").show().delay(5000).fadeOut();
   });
-  $(".toast-notif__added .x-icon").on("click", function() {
-    $(".toast-notif__added").stop(true, true).hide();
+
+  // Deleting an added image also removes it from the saved ones
+  $(".btn-delete__images").on("click", function() {
+    var widget = readOpenGroup().widget;
+    var all = readStore(BANNERS_KEY);
+    var before = all[widget] || [];
+    all[widget] = before.filter(function(banner) {
+      return list.children('[data-added="' + banner.id + '"]').length > 0;
+    });
+    if (all[widget].length === before.length) return;
+    writeStore(BANNERS_KEY, all);
+    changeBannerCount(all[widget].length - before.length);
   });
 });
 // End Add Banner Image popup
+
+// Edit group popup (banner groups page)
+$(function() {
+  var modal = $(".modal__edit--group");
+  if (!modal.length) return;
+
+  var opener = $(".editItemsBanner");
+  var nameInput = $("#edit-name");
+  var countInput = $("#edit-count");
+  var fileInput = $("#edit-files");
+  var uploads = modal.find(".upload-list");
+  var card = $();
+  var shownName = "";
+  var images = []; // new pictures: { id, src, size }
+
+  function radio(name, value) {
+    return modal.find('input[name="' + name + '"][value="' + value + '"]');
+  }
+  function addToCount(difference) {
+    countInput.val(Math.max(0, (parseInt(countInput.val(), 10) || 0) + difference));
+  }
+
+  function useFiles(files) {
+    showFormError(modal, "");
+    Array.prototype.forEach.call(files, function(file) {
+      prepareImage(file, function(result) {
+        if (!result) return showFormError(modal, "This file can't be opened as an image. Try a JPG or PNG.", fileInput);
+        var image = { id: newId(), src: result.src, size: result.size };
+        images.push(image);
+        addToCount(1);
+        var item = $('<li><img alt=""><button type="button" aria-label="Remove image">&times;</button></li>');
+        item.find("img").attr("src", image.src);
+        item.find("button").on("click", function() {
+          images.splice(images.indexOf(image), 1);
+          item.remove();
+          addToCount(-1);
+          fileInput.trigger("focus");
+        });
+        uploads.append(item);
+        translatePage();
+      });
+    });
+    fileInput.val(""); // lets the same file be chosen again
+  }
+
+  opener.on("click", function() {
+    card = tickedGroups().first();
+    if (!card.length) return;
+    images = [];
+    uploads.empty();
+    fileInput.val("");
+    showFormError(modal, "");
+    shownName = card.find(".folder_title").text().trim();
+    nameInput.val(shownName);
+    countInput.val(card.attr("data-count"));
+    radio("edit-location", card.attr("data-location")).prop("checked", true);
+    radio("edit-status", card.find(".status-switch input").prop("checked") ? "Enabled" : "Disabled").prop("checked", true);
+    openFormModal(modal, nameInput);
+  });
+  modal.find(".btn-cancel").on("click", function() { closeFormModal(modal, opener); });
+  fileInput.on("change", function() { useFiles(Array.prototype.slice.call(this.files)); });
+  modal.find(".drop-zone").on("drop", function(e) { useFiles(e.originalEvent.dataTransfer.files); });
+
+  modal.find("form").on("submit", function(e) {
+    e.preventDefault();
+    var name = nameInput.val().trim();
+    var count = countInput.val().trim();
+    if (!name) return showFormError(modal, "Enter a group name.", nameInput);
+    if (!/^\d{1,4}$/.test(count)) return showFormError(modal, "Enter a whole number from 0 to 9999.", countInput);
+
+    var widget = card.attr("data-widget");
+    if (images.length) {
+      // The five sample banners are numbered 001 to 005
+      var highest = (readStore(BANNERS_KEY)[widget] || []).reduce(function(top, banner) {
+        var match = banner.name.match(/^Banner (\d+)$/);
+        return match ? Math.max(top, Number(match[1])) : top;
+      }, 5);
+      var today = new Date();
+      var dates = englishDate(today) + " ~ " +
+        englishDate(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 14));
+      var banners = images.map(function(image, i) {
+        return { id: image.id, name: "Banner " + padNumber(highest + i + 1, 3), dates: dates, size: image.size, src: image.src };
+      });
+      if (!saveBanners(widget, banners)) {
+        return showFormError(modal, "The browser's storage is full. Use fewer images.", fileInput);
+      }
+    }
+
+    if (name !== shownName) { // an untouched name keeps its translations
+      card.data("sortName", name).find(".folder_title").text(name);
+    }
+    card.attr({
+      "data-count": String(Number(count)),
+      "data-location": modal.find('input[name="edit-location"]:checked').val()
+    });
+    card.find(".status-switch input").prop("checked", radio("edit-status", "Enabled").prop("checked"));
+    saveGroup(card);
+    updateDisabledGroups();
+    $(".sort-select select").trigger("change");
+    $(document).trigger("groupedited", [card]);
+    closeFormModal(modal, opener);
+    $(".toast-notif__edited").show().delay(5000).fadeOut();
+  });
+});
+// End Edit group popup

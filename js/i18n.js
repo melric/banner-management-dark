@@ -38,6 +38,17 @@ var TRANSLATIONS = {
   "Enter a banner name.": ["배너 이름을 입력하세요.", "バナー名を入力してください。"],
   "Enter the start and end dates.": ["시작일과 종료일을 입력하세요.", "開始日と終了日を入力してください。"],
   "The end date can't be before the start date.": ["종료일은 시작일보다 빠를 수 없습니다.", "終了日は開始日より前にできません。"],
+  // Edit group popup
+  "Edit banner group": ["배너 그룹 편집", "バナーグループを編集"],
+  "Banner images": ["배너 이미지", "バナー画像"],
+  "Upload images": ["이미지 업로드", "画像をアップロード"],
+  "Save": ["저장", "保存"],
+  "Remove image": ["이미지 제거", "画像を取り除く"],
+  "Select one group to edit": ["편집할 그룹을 하나만 선택하세요", "編集するグループを1つ選択してください"],
+  "Banner group successfully updated.": ["배너 그룹이 수정되었습니다.", "バナーグループを更新しました。"],
+  "Enter a group name.": ["그룹 이름을 입력하세요.", "グループ名を入力してください。"],
+  "Enter a whole number from 0 to 9999.": ["0에서 9999 사이의 정수를 입력하세요.", "0から9999までの整数を入力してください。"],
+  "The browser's storage is full. Use fewer images.": ["브라우저 저장 공간이 가득 찼습니다. 이미지 수를 줄이세요.", "ブラウザの保存容量がいっぱいです。画像を減らしてください。"],
   // Information panel
   "Information": ["정보", "情報"],
   "Group name": ["그룹 이름", "グループ名"],
@@ -90,14 +101,26 @@ var translatePage = (function() {
 
   // "May 18, 2019" or "May 18, 2019 ~ June 1, 2019"
   var englishDate = /^[A-Z][a-z]+ \d{1,2}, \d{4}( ~ [A-Z][a-z]+ \d{1,2}, \d{4})?$/;
+  var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+  // Short dates: "May 18, 2019", and "May 18 ~ Jun 1, 2019" when both are in the same year
+  function formatDate(d, withYear) {
+    var month = d.getMonth() + 1;
+    if (pageLanguage === "ko") return (withYear ? d.getFullYear() + "년 " : "") + month + "월 " + d.getDate() + "일";
+    if (pageLanguage === "ja") return (withYear ? d.getFullYear() + "年" : "") + month + "月" + d.getDate() + "日";
+    return months[month - 1] + " " + d.getDate() + (withYear ? ", " + d.getFullYear() : "");
+  }
   function formatDates(en) {
-    if (pageLanguage === "en") return en;
-    return en.split(" ~ ").map(function(part) {
-      var d = new Date(part);
-      return pageLanguage === "ko"
-        ? d.getFullYear() + "년 " + (d.getMonth() + 1) + "월 " + d.getDate() + "일"
-        : d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDate() + "日";
-    }).join(" ~ ");
+    var dates = en.split(" ~ ").map(function(part) { return new Date(part); });
+    if (dates.length === 1) return formatDate(dates[0], true);
+    var sameYear = dates[0].getFullYear() === dates[1].getFullYear();
+    if (!sameYear && pageLanguage !== "en") { // digits only, so two full dates fit on one line
+      return dates.map(function(d) {
+        return [d.getFullYear(), d.getMonth() + 1, d.getDate()].join(pageLanguage === "ko" ? "." : "/");
+      }).join(" ~ ");
+    }
+    var yearFirst = pageLanguage !== "en"; // Korean and Japanese put the year in front
+    return formatDate(dates[0], !sameYear || yearFirst) + " ~ " + formatDate(dates[1], !sameYear || !yearFirst);
   }
 
   return function() {
@@ -110,7 +133,7 @@ var translatePage = (function() {
       parent = node.parentNode;
       if (parent.nodeName === "SCRIPT" || !node.nodeValue.trim()) continue;
       text = node.nodeValue.trim();
-      if (englishDate.test(text)) parent.setAttribute("data-date-en", text);
+      if (englishDate.test(text) && !parent.hasAttribute("data-date-en")) parent.setAttribute("data-date-en", text);
       if (parent.hasAttribute("data-date-en")) {
         text = formatDates(parent.getAttribute("data-date-en"));
       } else {
@@ -119,7 +142,7 @@ var translatePage = (function() {
       if (text && text !== node.nodeValue) node.nodeValue = text;
     }
 
-    ["placeholder", "aria-label"].forEach(function(name) {
+    ["placeholder", "aria-label", "title"].forEach(function(name) {
       document.querySelectorAll("[" + name + "]").forEach(function(el) {
         var value = translate(el.getAttribute(name));
         if (value) el.setAttribute(name, value);
