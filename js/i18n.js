@@ -34,6 +34,8 @@ var TRANSLATIONS = {
   "Location": ["위치", "表示場所"],
   "Status": ["상태", "ステータス"],
   "Enable": ["활성", "有効"],
+  "Disabled": ["비활성", "無効"],
+  "Mobile": ["모바일", "モバイル"],
   // Cards
   "Used": ["사용 중", "使用中"],
   "Contrast Stitch Flap": ["배색 스티치 플랩", "配色ステッチフラップ"],

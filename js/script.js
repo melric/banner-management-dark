@@ -280,6 +280,39 @@ $(function(){
 
 });
 
+// Information panel: shows the group under the pointer (banner groups page)
+$(function() {
+  var list = $(".bannergroup-holder > ul");
+  var panel = $(".info-content");
+  if (!panel.find("[data-info]").length) return;
 
+  function setInfo(name, value) {
+    panel.find('[data-info="' + name + '"]').removeAttr("data-date-en").text(value);
+  }
 
+  function showGroup(card) {
+    list.children().removeClass("is-active");
+    card.addClass("is-active");
+    var found = card.length > 0;
+    setInfo("name", found ? card.find(".folder_title").text() : "-");
+    setInfo("date", found ? card.find(".folder__date").attr("data-date-en") || card.find(".folder__date").text() : "-");
+    ["widget", "size", "count", "location"].forEach(function(name) {
+      setInfo(name, found ? card.attr("data-" + name) : "-");
+    });
+    setInfo("status", !found ? "-" : card.find(".status-switch input").prop("checked") ? "Enable" : "Disabled");
+    translatePage();
+  }
 
+  // The last group stays shown after the pointer leaves, so Preview can still be reached
+  list.on("mouseenter focusin click", "> li", function() {
+    if (!$(this).hasClass("is-active")) showGroup($(this));
+  });
+  list.on("change", ".status-switch input", function() {
+    showGroup($(this).closest("li"));
+  });
+  $(".btn-delete__group").on("click", function() {
+    if (!list.children(".is-active").length) showGroup(list.children().first());
+  });
+  showGroup(list.children().first());
+});
+// End Information panel

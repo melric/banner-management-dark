@@ -18,6 +18,9 @@ img { max-width: 100%; }
 .sort-toggle:focus-visible { outline: 2px solid #8369fb; }
 .sort-toggle.is-descending { transform: scaleY(-1); }
 
+/* The group shown in the Information panel */
+.bannergroup-holder ul li.is-active { border-color: #8369fb; }
+
 /* Korean and Japanese wrapping */
 :lang(ko) { word-break: keep-all; }
 .use-status { width: auto; min-width: 38px; display: table; }
