@@ -57,6 +57,7 @@ var TRANSLATIONS = {
   "Create": ["만들기", "作成"],
   "Banner group successfully created.": ["배너 그룹이 생성되었습니다.", "バナーグループを作成しました。"],
   "Unselect the groups first": ["먼저 그룹 선택을 해제하세요", "先にグループの選択を解除してください"],
+  "No banner groups yet. Use Create Banner Groups to add the first one.": ["아직 배너 그룹이 없습니다. 배너 그룹 만들기로 첫 그룹을 추가하세요.", "バナーグループはまだありません。「バナーグループを作成」から最初のグループを追加してください。"],
   "No banners in this group yet. Use Add Banner Image to add the first one.": ["이 그룹에는 아직 배너가 없습니다. 배너 이미지 추가로 첫 배너를 추가하세요.", "このグループにはまだバナーがありません。「バナー画像を追加」から最初のバナーを追加してください。"],
   "Edit banner group": ["배너 그룹 편집", "バナーグループを編集"],
   "Banner images": ["배너 이미지", "バナー画像"],
