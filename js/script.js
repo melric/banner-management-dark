@@ -683,7 +683,6 @@ $(function() {
     panel.find("[data-info]").each(function() {
       $(this).removeAttr("data-date-en").text(info[$(this).attr("data-info")] || "-");
     });
-    if (!isBannerPage) $(".info-btn-holder .action-btn__block").prop("disabled", info.status !== "Enabled");
     translatePage();
   }
 
@@ -700,7 +699,7 @@ $(function() {
   $(document).on("groupedited", function(e, card) {
     showCard(card);
   });
-  // Preview opens the banner images page: toolbar = first ticked group, panel = group shown
+  // Open shows the banner images page of the first ticked group
   function openCard(card) {
     if (card.length) card.find(".link-icon")[0].click();
   }
@@ -713,10 +712,6 @@ $(function() {
       if (!card.length) return;
       writeStore(PREVIEW_KEY, { widget: openGroup.widget, id: card.attr("data-banner") });
       location.href = "test-store.html#preview";
-    });
-  } else {
-    $(".info-btn-holder .action-btn__block").on("click", function() {
-      openCard(list.children(".is-active").not(".is-disabled"));
     });
   }
   $(".btn-delete__group, .btn-delete__images").on("click", function() {
