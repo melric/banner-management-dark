@@ -4,7 +4,8 @@
   var dayInput = document.getElementById("day");
   var picks = [document.getElementById("pick-1"), document.getElementById("pick-2")];
   var slots = [document.getElementById("slot-1"), document.getElementById("slot-2")];
-  var chosen = [null, null]; // null = pick for me: the newest group, then the second newest
+  var places = ["Top", "Middle"]; // the Placement chosen in the app decides where a group shows
+  var chosen = [null, null]; // null = the newest group of that place
   var messages = {
     disabled: ["is disabled", "Enable it in the app to show its banners."],
     location: ["is for the other view", "Its location is set to "],
@@ -43,9 +44,9 @@
 
   function fillSlot(slot, group, index) {
     if (!group) {
-      var box = showMessage(slot, index ? "Middle banner" : "No banner is deployed yet",
-        index ? "Deploy a banner from another group to fill this place." : "In the app, open a group, tick a banner and press Deploy. It will show here.");
-      if (!index) add(box, "a", "Open the app").href = "index.html";
+      var box = showMessage(slot, "No " + places[index].toLowerCase() + " banner is deployed yet",
+        "In the app, edit a group and set its Placement to " + places[index] + ". Then open it, tick its banners and press Deploy.");
+      add(box, "a", "Open the app").href = "index.html";
       return;
     }
     var shown = BannerWidget.result(group, day(), device());
@@ -66,7 +67,8 @@
     if (location.hash !== "#preview") return null;
     try {
       var wanted = JSON.parse(localStorage.getItem("bannerManagement.preview"));
-      return BannerWidget.find(wanted.widget, wanted.id) || null;
+      var banner = BannerWidget.find(wanted.widget, wanted.id);
+      return banner ? { banner: banner, place: places.indexOf(BannerWidget.placement(wanted.widget)) } : null;
     } catch (e) { return null; }
   }
 
@@ -76,24 +78,18 @@
     document.getElementById("back").href = preview ? "create-banner-group.html" : "index.html";
     var groups = BannerWidget.groups();
     store.classList.toggle("mobile", device() === "Mobile");
-    var shown = [0, 1].map(function(i) {
-      return groups.find(function(g) { return g.code === chosen[i]; });
-    });
-    // Places without a choice get the newest groups that aren't shown yet
-    shown.forEach(function(group, i) {
-      if (!group) shown[i] = groups.find(function(g) { return shown.indexOf(g) < 0; });
-    });
     picks.forEach(function(pick, i) {
-      var group = shown[i];
+      var fitting = groups.filter(function(g) { return g.placement === places[i]; });
+      var group = fitting.find(function(g) { return g.code === chosen[i]; }) || fitting[0];
       pick.textContent = "";
-      if (!groups.length || (i && !group)) add(pick, "option", "Nothing deployed").value = "";
-      groups.forEach(function(g) { add(pick, "option", g.name).value = g.code; });
+      if (!group) add(pick, "option", "Nothing deployed").value = "";
+      fitting.forEach(function(g) { add(pick, "option", g.name).value = g.code; });
       pick.value = group ? group.code : "";
-      pick.disabled = !groups.length;
-      if (preview && !i) {
+      pick.disabled = !group;
+      if (preview && i === preview.place) {
         pick.disabled = true;
-        document.getElementById("preview-name").textContent = preview.name + ", " + preview.dates;
-        BannerWidget.render(slots[0], [preview]);
+        document.getElementById("preview-name").textContent = preview.banner.name + ", " + preview.banner.dates;
+        BannerWidget.render(slots[i], [preview.banner]);
       } else {
         fillSlot(slots[i], group, i);
       }
@@ -130,4 +126,12 @@
   addEventListener("storage", update); // changes made in the app in another tab show right away
   addEventListener("pageshow", function(e) { if (e.persisted) update(); });
   update();
+
+  // Links from the app point at the place to look at
+  function goToPlace() {
+    var preview = previewed();
+    var slot = preview ? slots[preview.place] : document.getElementById(location.hash.slice(1));
+    if (slot && slot === slots[1]) slot.scrollIntoView({ block: "center" });
+  }
+  addEventListener("load", goToPlace);
 })();

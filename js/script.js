@@ -62,7 +62,7 @@ document.addEventListener("click", closeAllSelect);
 // End Custom Select
 
 // Saved changes. Kept in this browser only, because the app has no database.
-var GROUPS_KEY = "bannerManagement.groups";   // edits: { widget code: { name, count, location, on } }
+var GROUPS_KEY = "bannerManagement.groups";   // edits: { widget code: { name, count, location, placement, on } }
 var BANNERS_KEY = "bannerManagement.banners"; // added images: { widget code: [{ id, name, dates, size, src }] }
 var DEPLOYED_KEY = "bannerManagement.deployed"; // live banners: { widget code: { name, location, on, at, items: [banner ids] } }
 var SAMPLE_EDITS_KEY = "bannerManagement.sampleEdits"; // edits to the five sample banners: { widget code: { banner id: {...} } }
@@ -84,6 +84,14 @@ function writeStore(key, value) {
   return true;
 }
 
+// Where the group shows on the store. Until it is chosen in Edit, a name with "middle" in it means Middle.
+function placementOf(name, chosen) {
+  return chosen || (/middle/i.test(name) ? "Middle" : "Top");
+}
+function testPageLink(placement) {
+  return "test-store.html#" + (placement === "Middle" ? "slot-2" : "slot-1");
+}
+
 function readOpenGroup() {
   var group = $.extend({
     name: "Contrast Stitch Flap",
@@ -92,7 +100,9 @@ function readOpenGroup() {
     count: "20",
     location: "PC"
   }, readStore(OPEN_GROUP_KEY));
-  return $.extend(group, readStore(GROUPS_KEY)[group.widget]);
+  $.extend(group, readStore(GROUPS_KEY)[group.widget]);
+  group.placement = placementOf(group.name, (readStore(GROUPS_KEY)[group.widget] || {}).placement);
+  return group;
 }
 
 function saveGroup(card) {
@@ -101,6 +111,7 @@ function saveGroup(card) {
     name: card.data("sortName"),
     count: card.attr("data-count"),
     location: card.attr("data-location"),
+    placement: card.attr("data-placement"), // left out until chosen in Edit
     on: card.find(".status-switch input").prop("checked")
   };
   return writeStore(GROUPS_KEY, groups);
@@ -231,6 +242,7 @@ $(function() {
     if (saved.name) $(this).find(".folder_title").text(saved.name);
     if (saved.count) $(this).attr("data-count", saved.count);
     if (saved.location) $(this).attr("data-location", saved.location);
+    if (saved.placement) $(this).attr("data-placement", saved.placement);
     if (typeof saved.on === "boolean") $(this).find(".status-switch input").prop("checked", saved.on);
   });
   if ($(".modal__add--image").length) {
@@ -429,12 +441,16 @@ function updateBannerButtons() {
     .attr("title", ticked.length > 1 ? "Select one banner to edit" : null);
 }
 
+function cardPlacement(card) {
+  return placementOf(card.data("sortName") || card.find(".folder_title").text(), card.attr("data-placement"));
+}
+
 function updateLiveBadges() {
   var deployed = readStore(DEPLOYED_KEY);
   $(".bannergroup-holder li[data-widget]").each(function() { // groups
     $(this).find(".live-badge").remove();
     if (deployed[$(this).attr("data-widget")]) {
-      $('<a class="live-badge" href="test-store.html">Live</a>').appendTo(this);
+      $('<a class="live-badge">Live</a>').attr("href", testPageLink(cardPlacement($(this)))).appendTo(this);
     }
   });
   $(".bannergroup-holder li[data-banner]").each(function() { // banners
@@ -475,6 +491,7 @@ $(function() {
       anyToday ? "Banner deployed." : "Banner deployed, but its dates don't include today.");
     $(document).trigger("groupstatuschange"); // refreshes the Information panel
     translatePage();
+    $(".toast-notif__deployed a").attr("href", testPageLink(readOpenGroup().placement));
     $(".toast-notif__deployed").show().delay(8000).fadeOut();
   });
 
@@ -624,6 +641,7 @@ $(function() {
       widget: card.attr("data-widget"),
       size: card.attr("data-size"),
       count: card.attr("data-count"),
+      placement: cardPlacement(card),
       location: card.attr("data-location"),
       status: card.find(".status-switch input").prop("checked") ? "Enabled" : "Disabled"
     };
@@ -652,6 +670,7 @@ $(function() {
       date: card.find(".folder__date").attr("data-date-en"),
       code: bannerCode(openGroup.widget + (card.data("codeSeed") || name)),
       size: card.attr("data-size") || openGroup.size,
+      placement: openGroup.placement,
       location: openGroup.location,
       status: card.find(".use-status").text()
     };
@@ -922,6 +941,7 @@ $(function() {
     shownName = card.find(".folder_title").text().trim();
     nameInput.val(shownName);
     countInput.val(card.attr("data-count"));
+    radio("edit-placement", cardPlacement(card)).prop("checked", true);
     radio("edit-location", card.attr("data-location")).prop("checked", true);
     radio("edit-status", card.find(".status-switch input").prop("checked") ? "Enabled" : "Disabled").prop("checked", true);
     openFormModal(modal, nameInput);
@@ -960,11 +980,13 @@ $(function() {
     }
     card.attr({
       "data-count": String(Number(count)),
+      "data-placement": modal.find('input[name="edit-placement"]:checked').val(),
       "data-location": modal.find('input[name="edit-location"]:checked').val()
     });
     card.find(".status-switch input").prop("checked", radio("edit-status", "Enabled").prop("checked"));
     saveGroup(card);
     updateDisabledGroups();
+    updateLiveBadges();
     $(".sort-select select").trigger("change");
     $(document).trigger("groupedited", [card]);
     closeFormModal(modal, opener);

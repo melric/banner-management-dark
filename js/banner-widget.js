@@ -15,6 +15,13 @@ var BannerWidget = (function() {
     return { deployed: read("deployed"), edits: read("groups"), banners: read("banners"), sampleEdits: read("sampleEdits") };
   }
 
+  // Same rule as placementOf() in script.js
+  function placement(code) {
+    var data = loadData();
+    var group = Object.assign({ name: "" }, data.deployed[code], data.edits[code]);
+    return group.placement || (/middle/i.test(group.name) ? "Middle" : "Top");
+  }
+
   // Every banner of a group, live or not
   function allBanners(data, code) {
     var edits = data.sampleEdits[code] || {};
@@ -32,6 +39,7 @@ var BannerWidget = (function() {
     return Object.keys(data.deployed).map(function(code) {
       var group = Object.assign({ on: true, location: "PC" }, data.deployed[code], data.edits[code]);
       group.code = code;
+      group.placement = placement(code);
       group.at = data.deployed[code].at;
       var items = data.deployed[code].items; // no list: every banner is live
       group.banners = allBanners(data, code).filter(function(banner) { return !items || items.indexOf(banner.id) >= 0; });
@@ -121,5 +129,5 @@ var BannerWidget = (function() {
     restart();
   }
 
-  return { groups: groups, find: find, result: result, render: render };
+  return { groups: groups, find: find, placement: placement, result: result, render: render };
 })();
