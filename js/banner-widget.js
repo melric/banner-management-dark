@@ -2,6 +2,7 @@
 // It reads what the app saved in this browser. For a real store, replace loadData() with a call to
 // an online database; the rest can stay.
 var BannerWidget = (function() {
+  var ROTATE_SECONDS = 4; // how long each banner stays
   var SAMPLE_BANNERS = [1, 2, 3, 4, 5].map(function(n) {
     return { id: "sample-" + n, name: "Banner 00" + n, dates: "May 18, 2019 ~ June 1, 2019", src: "images/banner-sample.svg" };
   });
@@ -70,30 +71,54 @@ var BannerWidget = (function() {
     holder.appendChild(track);
     if (banners.length < 2) return;
 
-    var counter = document.createElement("span");
-    counter.className = "bw-count";
+    // Two or more banners rotate. The dots, arrows and pause button control them.
+    var bar = document.createElement("div");
+    var paused = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    bar.className = "bw-bar";
+
     function current() { return Math.round(track.scrollLeft / track.clientWidth) || 0; }
-    function count() { counter.textContent = (current() + 1) + " / " + banners.length; }
-    function go(step) {
-      track.scrollTo({ left: ((current() + step + banners.length) % banners.length) * track.clientWidth, behavior: "smooth" });
+    function show(index) {
+      track.scrollTo({ left: ((index + banners.length) % banners.length) * track.clientWidth, behavior: "smooth" });
     }
-    [["Previous banner", "\u2039", -1], ["Next banner", "\u203a", 1]].forEach(function(item) {
+    function restart() { // a full wait after every change
+      clearInterval(holder.bannerTimer);
+      if (!paused) holder.bannerTimer = setInterval(function() { show(current() + 1); }, ROTATE_SECONDS * 1000);
+    }
+    function makeButton(parent, className, label, text, action) {
       var button = document.createElement("button");
       button.type = "button";
-      button.className = "bw-arrow " + (item[2] < 0 ? "bw-prev" : "bw-next");
-      button.setAttribute("aria-label", item[0]);
-      button.textContent = item[1];
-      button.addEventListener("click", function() { go(item[2]); });
-      holder.appendChild(button);
-    });
-    holder.appendChild(counter);
-    track.addEventListener("scroll", count);
-    count();
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      holder.bannerTimer = setInterval(function() {
-        if (!holder.matches(":hover") && !holder.contains(document.activeElement)) go(1);
-      }, 5000);
+      button.className = className;
+      button.setAttribute("aria-label", label);
+      button.textContent = text;
+      button.addEventListener("click", function() { action(); restart(); });
+      parent.appendChild(button);
+      return button;
     }
+
+    makeButton(holder, "bw-arrow bw-prev", "Previous banner", "\u2039", function() { show(current() - 1); });
+    makeButton(holder, "bw-arrow bw-next", "Next banner", "\u203a", function() { show(current() + 1); });
+    var dots = banners.map(function(banner, i) {
+      return makeButton(bar, "bw-dot", "Banner " + (i + 1) + " of " + banners.length, "", function() { show(i); });
+    });
+    var toggle = makeButton(bar, "bw-toggle", "", "", function() {
+      paused = !paused;
+      markToggle();
+    });
+    function markToggle() {
+      toggle.classList.toggle("is-paused", paused);
+      toggle.setAttribute("aria-label", paused ? "Start rotating" : "Pause rotating");
+    }
+    function markDots() {
+      dots.forEach(function(dot, i) {
+        if (i === current()) dot.setAttribute("aria-current", "true"); else dot.removeAttribute("aria-current");
+      });
+    }
+    holder.appendChild(bar);
+    track.addEventListener("scroll", markDots);
+    ["touchstart", "wheel", "keydown"].forEach(function(name) { track.addEventListener(name, restart, { passive: true }); });
+    markDots();
+    markToggle();
+    restart();
   }
 
   return { groups: groups, find: find, result: result, render: render };

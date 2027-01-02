@@ -48,7 +48,7 @@ img { max-width: 100%; }
 /* Korean and Japanese wrapping */
 :lang(ko) { word-break: keep-all; }
 .use-status { width: auto; min-width: 38px; display: table; }
-.use-status.is-unused { background: #4a5372; }
+.use-status.is-unused { background: #c2570c; }
 
 /* App switched off: everything but the switch is greyed out */
 .header .logo, .header .container-right, .content { transition: opacity 200ms, filter 200ms; }
