@@ -128,6 +128,24 @@ function saveBanners(widget, banners) {
   return writeStore(BANNERS_KEY, all);
 }
 
+// Random-looking sample code, such as BNR-7K3QXD. The same banner always gets the same code.
+function bannerCode(seed) {
+  var letters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no I, O, 0 or 1, which look alike
+  var hash = 2166136261;
+  var code = "";
+  for (var i = 0; i < seed.length; i++) {
+    hash = Math.imul(hash ^ seed.charCodeAt(i), 16777619);
+  }
+  for (var j = 0; j < 6; j++) {
+    hash = Math.imul(hash ^ (hash >>> 15), 2246822507) + j | 0;
+    code += letters.charAt(hash >>> 27);
+  }
+  return "BNR-" + code;
+}
+function cardBannerCode(card) {
+  return bannerCode(readOpenGroup().widget + (card.data("codeSeed") || card.data("sortName")));
+}
+
 // Saves changes to one banner. Returns false when the storage is full.
 function updateBanner(widget, id, changes) {
   var all = readStore(BANNERS_KEY);
@@ -288,6 +306,59 @@ $(function() {
 });
 // End Saved changes
 
+// Search bar: shows only the cards whose name, date or code matches every word typed
+function searchField() {
+  return $(".header .search-field");
+}
+function cleanText(text) {
+  return String(text || "").normalize("NFKC").toLowerCase();
+}
+function matchesSearch(card, words) {
+  var text = cleanText([card.find(".folder_title").text(), card.data("sortName"), card.find(".folder__date").text()].join(" "));
+  var code = cleanText(card.is("[data-banner]") ? cardBannerCode(card) : card.attr("data-widget"));
+  return words.every(function(word) {
+    // Codes share the word "banner", so they count only for words that look like a code
+    var codeWord = word.length > 2 && (/\d/.test(word) || /^(bnr|banner-)/.test(word));
+    return text.indexOf(word) >= 0 || (codeWord && code.indexOf(word) >= 0);
+  });
+}
+
+function applySearch() {
+  var query = cleanText(searchField().val()).trim();
+  var words = query ? query.split(/\s+/) : [];
+  var cards = $(".bannergroup-holder > ul > li");
+  cards.each(function() {
+    $(this).toggleClass("is-filtered", !matchesSearch($(this), words));
+  });
+  cards.filter(".is-filtered").find(".child").prop("checked", false); // nothing hidden stays selected
+  $(".search-holder").toggleClass("has-text", words.length > 0);
+  $(".searh-icon").attr("aria-label", words.length ? "Clear search" : "Search");
+  updateSelection();
+
+  var shown = cards.not(".is-filtered");
+  if (shown.length && !shown.is(".is-active")) $(document).trigger("groupedited", [shown.first()]); // panel
+}
+function clearSearch() {
+  if (!searchField().val()) return;
+  searchField().val("");
+  applySearch();
+}
+function updateSearchMessage() {
+  var cards = $(".bannergroup-holder > ul > li");
+  $(".search-empty").prop("hidden", !searchField().val().trim() || cards.not(".is-filtered").length > 0 || !cards.length);
+}
+
+$(function() {
+  searchField().attr("aria-label", "Search").on("input", applySearch).on("keydown", function(e) {
+    if (e.key === "Escape") clearSearch();
+  });
+  $(".searh-icon, .search-empty button").on("click", function() {
+    clearSearch();
+    searchField().trigger("focus");
+  });
+});
+// End Search bar
+
 // App on/off switch in the header
 $(function() {
   var KEY = "bannerManagement.appOn"; // remembered, so the other page matches
@@ -368,7 +439,7 @@ $(function() {
 // Reads the checkboxes on the page each time, so it stays right after items are deleted.
 // Showing checkboxes on hover is done in css/responsive.css.
 function updateSelection() {
-  var items = $(".child");
+  var items = $(".bannergroup-holder li:not(.is-filtered) .child");
   var total = items.length;
   var checked = items.filter(":checked").length;
 
@@ -387,6 +458,7 @@ function updateSelection() {
   } else {
     $(".action-holder").stop(true, true).fadeOut(100);
   }
+  updateSearchMessage();
   updateDisableButton();
 }
 
@@ -440,7 +512,7 @@ $(function() {
 
 $(function() {
   $("#parent").on("change", function() {
-    $(".child").prop("checked", this.checked);
+    $(".bannergroup-holder li:not(.is-filtered) .child").prop("checked", this.checked);
     updateSelection();
   });
   $(".bannergroup-holder").on("change", ".child", updateSelection);
@@ -683,28 +755,13 @@ $(function() {
     };
   }
 
-  // Random-looking sample code, such as BNR-7K3QXD. The same banner always gets the same code.
-  function bannerCode(seed) {
-    var letters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no I, O, 0 or 1, which look alike
-    var hash = 2166136261;
-    var code = "";
-    for (var i = 0; i < seed.length; i++) {
-      hash = Math.imul(hash ^ seed.charCodeAt(i), 16777619);
-    }
-    for (var j = 0; j < 6; j++) {
-      hash = Math.imul(hash ^ (hash >>> 15), 2246822507) + j | 0;
-      code += letters.charAt(hash >>> 27);
-    }
-    return "BNR-" + code;
-  }
-
   function bannerInfo(card) {
     var name = card.data("sortName");
     return {
       banner: name,
       name: openGroup.name,
       date: card.find(".folder__date").attr("data-date-en"),
-      code: bannerCode(openGroup.widget + (card.data("codeSeed") || name)),
+      code: cardBannerCode(card),
       size: card.attr("data-size") || openGroup.size,
       placement: openGroup.placement,
       location: openGroup.location,
@@ -871,6 +928,7 @@ $(function() {
       }
       fillBannerCard(editing, changes);
       $(".sort-select select").trigger("change");
+      clearSearch(); // so the card is on show even if its new name doesn't match
       $(document).trigger("groupedited", [editing]); // shows it in the Information panel
       clearImage();
       closeFormModal(modal, opener);
@@ -895,6 +953,7 @@ $(function() {
     list.append(card);
     $(".sort-select select").trigger("change"); // puts the card in its sorted place
     updateLiveBadges();
+    clearSearch();
     updateSelection();
     clearImage();
     closeFormModal(modal, opener);
@@ -1028,6 +1087,7 @@ $(function() {
     updateDisabledGroups();
     updateLiveBadges();
     $(".sort-select select").trigger("change");
+    clearSearch();
     updateSelection();
     $(document).trigger("groupedited", [card]);
     closeFormModal(modal, opener);

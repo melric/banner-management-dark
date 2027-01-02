@@ -30,9 +30,21 @@ img { max-width: 100%; }
 .bannergroup-holder ul li.is-disabled .link-icon,
 .bannergroup-holder ul li.is-disabled:hover .link-icon { display: none; }
 
+/* Search bar */
+.bannergroup-holder ul li.is-filtered { display: none; }
+.search-holder .search-field { padding-right: 34px; }
+.search-holder .search-field:focus-visible { box-shadow: 0 0 0 2px #8369fb; }
+.searh-icon:focus-visible { outline: 2px solid #6e50fa; border-radius: 4px; }
+.search-holder.has-text .searh-icon { background: none; padding: 0; }
+.search-holder.has-text .searh-icon:before { content: "\00d7"; display: block; color: #11151f; font: 500 24px/22px "Heebo", sans-serif; text-align: center; }
+.search-empty { padding: 48px 16px; text-align: center; border: 2px dashed #3a4260; border-radius: 4px; }
+.search-empty[hidden] { display: none; }
+.search-empty p { color: #c0cbe6; margin-bottom: 14px; }
+.search-empty button { min-height: 44px; background: #25293a; }
+
 /* Shown while the open group has no banners */
 .empty-note { display: none; padding: 48px 16px; text-align: center; color: #c0cbe6; line-height: 1.5; border: 2px dashed #3a4260; border-radius: 4px; }
-.bannergroup-holder ul:not(:has(li)) + .empty-note { display: block; }
+.bannergroup-holder ul:not(:has(li)) ~ .empty-note { display: block; }
 
 /* Live groups. The badge opens the test page. */
 .live-badge {

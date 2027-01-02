@@ -5,6 +5,8 @@ var TRANSLATIONS = {
   // Header and toolbar
   "Banner Management Dark": ["배너 관리 다크", "バナー管理ダーク"],
   "Search": ["검색", "検索"],
+  "Clear search": ["검색 지우기", "検索をクリア"],
+  "No results. Try another name, date or code.": ["검색 결과가 없습니다. 다른 이름, 날짜 또는 코드를 입력해 보세요.", "見つかりませんでした。別の名前、日付、コードでお試しください。"],
   "Ascending": ["오름차순", "昇順"],
   "Descending": ["내림차순", "降順"],
   "Sort ascending": ["오름차순으로 정렬", "昇順に並べ替え"],
