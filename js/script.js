@@ -64,7 +64,9 @@ document.addEventListener("click", closeAllSelect);
 // Saved changes. Kept in this browser only, because the app has no database.
 var GROUPS_KEY = "bannerManagement.groups";   // edits: { widget code: { name, count, location, on } }
 var BANNERS_KEY = "bannerManagement.banners"; // added images: { widget code: [{ id, name, dates, size, src }] }
-var DEPLOYED_KEY = "bannerManagement.deployed"; // live groups: { widget code: { name, location, on, at } }
+var DEPLOYED_KEY = "bannerManagement.deployed"; // live banners: { widget code: { name, location, on, at, items: [banner ids] } }
+var SAMPLE_EDITS_KEY = "bannerManagement.sampleEdits"; // edits to the five sample banners: { widget code: { banner id: {...} } }
+var PREVIEW_KEY = "bannerManagement.preview"; // the banner opened with Preview: { widget, id }
 var OPEN_GROUP_KEY = "bannerManagement.openGroup"; // the group shown on the banner images page
 var memoryStore = {}; // used when the browser blocks storage
 
@@ -109,6 +111,29 @@ function saveBanners(widget, banners) {
   var all = readStore(BANNERS_KEY);
   all[widget] = (all[widget] || []).concat(banners);
   return writeStore(BANNERS_KEY, all);
+}
+
+// Saves changes to one banner. Returns false when the storage is full.
+function updateBanner(widget, id, changes) {
+  var all = readStore(BANNERS_KEY);
+  var added = (all[widget] || []).filter(function(banner) { return banner.id === id; })[0];
+  if (added) {
+    $.extend(added, changes);
+    return writeStore(BANNERS_KEY, all);
+  }
+  var edits = readStore(SAMPLE_EDITS_KEY);
+  edits[widget] = edits[widget] || {};
+  edits[widget][id] = $.extend(edits[widget][id] || {}, changes);
+  return writeStore(SAMPLE_EDITS_KEY, edits);
+}
+
+// Puts a banner's details on its card
+function fillBannerCard(card, banner) {
+  if (banner.size) card.attr("data-size", banner.size);
+  if (banner.src) card.find(".folder-icon img").attr("src", banner.src);
+  card.find(".folder_title").text(banner.name);
+  card.find(".folder__date").removeAttr("data-date-en").text(banner.dates);
+  return card.data({ sortName: banner.name, sortDate: Date.parse(banner.dates.split("~")[0]) });
 }
 
 function changeBannerCount(difference) {
@@ -159,17 +184,10 @@ function buildBannerCard(banner) {
   var card = $(
     '<li><label class="checkbox-holder checkbox-hidden"><input class="child" type="checkbox"><span class="checkmark"></span></label>' +
     '<div class="folder-icon"><img alt=""></div>' +
-    '<div class="folder-info"><span class="use-status">Used</span><span class="folder_title"></span><span class="folder__date"></span></div></li>'
+    '<div class="folder-info"><span class="use-status"></span><span class="folder_title"></span><span class="folder__date"></span></div></li>'
   );
-  card.attr({ "data-size": banner.size, "data-added": banner.id });
-  card.find(".folder-icon img").attr("src", banner.src);
-  card.find(".folder_title").text(banner.name);
-  card.find(".folder__date").text(banner.dates);
-  return card.data({
-    sortName: banner.name,
-    sortDate: Date.parse(banner.dates.split("~")[0]),
-    codeSeed: banner.id
-  });
+  card.attr({ "data-banner": banner.id, "data-added": banner.id }).data("codeSeed", banner.id);
+  return fillBannerCard(card, banner);
 }
 
 // Opens and closes the form popups
@@ -216,6 +234,12 @@ $(function() {
     if (typeof saved.on === "boolean") $(this).find(".status-switch input").prop("checked", saved.on);
   });
   if ($(".modal__add--image").length) {
+    var sampleEdits = readStore(SAMPLE_EDITS_KEY)[readOpenGroup().widget] || {};
+    $(".bannergroup-holder li[data-banner]").each(function() {
+      var edit = sampleEdits[$(this).attr("data-banner")];
+      $(this).data("codeSeed", $(this).find(".folder_title").text().trim()); // the code stays when the name changes
+      if (edit) fillBannerCard($(this), edit);
+    });
     (readStore(BANNERS_KEY)[readOpenGroup().widget] || []).forEach(function(banner) {
       $(".bannergroup-holder > ul").append(buildBannerCard(banner));
     });
@@ -336,13 +360,13 @@ function updateDisableButton() {
   button.find("img").attr("src", enable ? "images/enable-icon.svg" : "images/disable-icon.svg");
   button.find(".action-txt").text(enable ? "Enable" : "Disable");
 
-  // Disabled groups can't be deleted, edited, deployed or previewed
+  // Disabled groups can't be deleted, edited or opened
   var usable = groups.not(".is-disabled").length;
   var hint = groups.length && !usable ? "Enable the group first" : null;
-  $(".delItemsBanner, .deployItemsBanner, .previewItemsBanner").prop("disabled", !usable).attr("title", hint);
+  $(".delItemsBanner, .previewItemsBanner").prop("disabled", !usable).attr("title", hint);
   $(".editItemsBanner").prop("disabled", groups.length !== 1 || !usable)
     .attr("title", hint || (groups.length > 1 ? "Select one group to edit" : null));
-  $(".deployItemsBanner .action-txt").text(allDeployed(groups.not(".is-disabled")) ? "Undeploy" : "Deploy");
+  updateBannerButtons();
   translatePage();
 }
 
@@ -381,50 +405,80 @@ $(function() {
 });
 // End Select All checkbox / Indeterminate
 
-// Deploy / Undeploy button: deployed groups show on test-store.html
-function allDeployed(groups) {
-  var deployed = readStore(DEPLOYED_KEY);
-  return groups.length > 0 && groups.filter(function() {
-    return !deployed[$(this).attr("data-widget")];
-  }).length === 0;
+// Deploy / Undeploy button (banner images page): works on the ticked banners. They show on test-store.html.
+function isLive(card) {
+  var entry = readStore(DEPLOYED_KEY)[readOpenGroup().widget];
+  // An entry without a list was made when whole groups were deployed: all its banners are live
+  return !!entry && (!entry.items || entry.items.indexOf(card.attr("data-banner")) >= 0);
+}
+
+function includesToday(card) {
+  var dates = (card.find(".folder__date").attr("data-date-en") || "").split(" ~ ");
+  var today = new Date().setHours(0, 0, 0, 0);
+  return today >= Date.parse(dates[0]) && today <= Date.parse(dates[1]);
+}
+
+function updateBannerButtons() {
+  var ticked = $(".child:checked").closest("li[data-banner]");
+  if (!$(".deployItemsImages").length) return;
+  var live = ticked.filter(function() { return isLive($(this)); }).length;
+  $(".deployItemsImages").prop("disabled", readOpenGroup().on === false)
+    .attr("title", readOpenGroup().on === false ? "Enable the group first" : null)
+    .find(".action-txt").text(ticked.length && live === ticked.length ? "Undeploy" : "Deploy");
+  $(".editItemsImages").prop("disabled", ticked.length !== 1)
+    .attr("title", ticked.length > 1 ? "Select one banner to edit" : null);
 }
 
 function updateLiveBadges() {
   var deployed = readStore(DEPLOYED_KEY);
-  $(".bannergroup-holder li[data-widget]").each(function() {
+  $(".bannergroup-holder li[data-widget]").each(function() { // groups
     $(this).find(".live-badge").remove();
     if (deployed[$(this).attr("data-widget")]) {
       $('<a class="live-badge" href="test-store.html">Live</a>').appendTo(this);
     }
   });
+  $(".bannergroup-holder li[data-banner]").each(function() { // banners
+    var live = isLive($(this));
+    $(this).find(".use-status").text(live ? "Used" : "Unused").toggleClass("is-unused", !live);
+  });
   updateDisableButton();
 }
 
-$(function() {
-  if (!$(".deployItemsBanner").length) return;
+// Makes exactly these banners of the open group live
+function setLiveBanners(ids) {
+  var group = readOpenGroup();
+  var deployed = readStore(DEPLOYED_KEY);
+  if (ids.length) {
+    deployed[group.widget] = { name: group.name, location: group.location, on: true, at: Date.now(), items: ids };
+  } else {
+    delete deployed[group.widget];
+  }
+  writeStore(DEPLOYED_KEY, deployed);
+  updateLiveBadges();
+}
 
-  $(".deployItemsBanner").on("click", function() {
-    var groups = tickedGroups().not(".is-disabled");
-    var remove = allDeployed(groups);
-    var deployed = readStore(DEPLOYED_KEY);
-    var now = Date.now();
-    groups.each(function(i) {
-      var code = $(this).attr("data-widget");
-      if (remove) {
-        delete deployed[code];
-      } else if (!deployed[code]) {
-        deployed[code] = { name: $(this).data("sortName"), location: $(this).attr("data-location"), on: true, at: now - i };
-      }
-    });
-    writeStore(DEPLOYED_KEY, deployed);
-    updateLiveBadges();
+function bannerIds(cards) {
+  return cards.map(function() { return $(this).attr("data-banner"); }).get();
+}
+
+$(function() {
+  var banners = function() { return $(".bannergroup-holder li[data-banner]"); };
+  var live = function() { return banners().filter(function() { return isLive($(this)); }); };
+
+  $(".deployItemsImages").on("click", function() {
+    var ticked = $(".child:checked").closest("li[data-banner]");
+    var remove = ticked.not(live()).length === 0;
+    setLiveBanners(bannerIds(remove ? live().not(ticked) : live().add(ticked)));
+    var anyToday = ticked.filter(function() { return includesToday($(this)); }).length > 0;
     $(".toast-notif").stop(true, true).hide();
-    $(".deploy-message").text(remove ? "Banner group undeployed." : "Banner group deployed.");
+    $(".deploy-message").text(remove ? "Banner undeployed." :
+      anyToday ? "Banner deployed." : "Banner deployed, but its dates don't include today.");
+    $(document).trigger("groupstatuschange"); // refreshes the Information panel
     translatePage();
     $(".toast-notif__deployed").show().delay(8000).fadeOut();
   });
 
-  // A deleted group is no longer live
+  // Deleted groups and banners are no longer live
   $(".btn-delete__group").on("click", function() {
     setTimeout(function() {
       var deployed = readStore(DEPLOYED_KEY);
@@ -432,6 +486,11 @@ $(function() {
         if (!$('.bannergroup-holder li[data-widget="' + code + '"]').length) delete deployed[code];
       });
       writeStore(DEPLOYED_KEY, deployed);
+    });
+  });
+  $(".btn-delete__images").on("click", function() {
+    setTimeout(function() {
+      if (readStore(DEPLOYED_KEY)[readOpenGroup().widget]) setLiveBanners(bannerIds(live()));
     });
   });
   updateLiveBadges();
@@ -629,7 +688,14 @@ $(function() {
   $(".previewItemsBanner").on("click", function() {
     openCard(tickedGroups().not(".is-disabled").first());
   });
-  if (!isBannerPage) {
+  if (isBannerPage) {
+    $(".info-btn-holder .action-btn__block").on("click", function() { // shows the banner on the test page
+      var card = list.children(".is-active");
+      if (!card.length) return;
+      writeStore(PREVIEW_KEY, { widget: openGroup.widget, id: card.attr("data-banner") });
+      location.href = "test-store.html#preview";
+    });
+  } else {
     $(".info-btn-holder .action-btn__block").on("click", function() {
       openCard(list.children(".is-active").not(".is-disabled"));
     });
@@ -644,7 +710,7 @@ $(function() {
 });
 // End Information panel
 
-// Add Banner Image popup (banner images page)
+// Add and Edit Banner Image popup (banner images page)
 $(function() {
   var modal = $(".modal__add--image");
   if (!modal.length) return;
@@ -658,6 +724,7 @@ $(function() {
   var startInput = $("#add-start");
   var endInput = $("#add-end");
   var image = null; // { src, size } of the chosen picture
+  var editing = null; // the card being edited, or null when adding
 
   function inputDate(date) {
     return date.getFullYear() + "-" + padNumber(date.getMonth() + 1, 2) + "-" + padNumber(date.getDate(), 2);
@@ -684,19 +751,40 @@ $(function() {
   function useFile(file) {
     if (!file) return;
     prepareImage(file, function(result) {
-      clearImage();
+      fileInput.val("");
       if (!result) return showFormError(modal, "This file can't be opened as an image. Try a JPG or PNG.", fileInput);
-      image = result;
-      preview.attr("src", result.src).prop("hidden", false);
-      zone.addClass("has-image");
+      showImage(result);
       showFormError(modal, "");
     });
   }
-
-  opener.on("click", function() {
-    var start = new Date();
+  function showImage(result) {
+    image = result;
+    preview.attr("src", result.src).prop("hidden", false);
+    zone.addClass("has-image");
+  }
+  function setMode(card) {
+    editing = card;
+    opener = card ? $(".editItemsImages") : $(".btn-create");
+    $("#add-title").text(card ? "Edit banner image" : "Add a new banner image");
+    modal.find(".submit-text").text(card ? "Save" : "Add");
     clearImage();
     showFormError(modal, "");
+  }
+
+  $(".editItemsImages").on("click", function() {
+    var card = $(".child:checked").closest("li[data-banner]").first();
+    if (!card.length) return;
+    var dates = card.find(".folder__date").attr("data-date-en").split(" ~ ");
+    setMode(card);
+    showImage({ src: card.find(".folder-icon img").attr("src"), size: card.attr("data-size") });
+    nameInput.val(card.find(".folder_title").text().trim());
+    startInput.val(inputDate(new Date(dates[0])));
+    endInput.val(inputDate(new Date(dates[1])));
+    openFormModal(modal, nameInput);
+  });
+  opener.on("click", function() {
+    var start = new Date();
+    setMode(null);
     nameInput.val(nextName());
     startInput.val(inputDate(start));
     endInput.val(inputDate(new Date(start.getFullYear(), start.getMonth(), start.getDate() + 14)));
@@ -719,6 +807,27 @@ $(function() {
     if (!start || !end) return showFormError(modal, "Enter the start and end dates.", start ? endInput : startInput);
     if (end < start) return showFormError(modal, "The end date can't be before the start date.", endInput);
 
+    if (editing) {
+      var changes = {
+        name: name,
+        dates: englishDate(fromInput(start)) + " ~ " + englishDate(fromInput(end)),
+        size: image.size,
+        src: image.src
+      };
+      if (!updateBanner(readOpenGroup().widget, editing.attr("data-banner"), changes)) {
+        return showFormError(modal, "The browser's storage is full. Use fewer images.", fileInput);
+      }
+      fillBannerCard(editing, changes);
+      $(".sort-select select").trigger("change");
+      $(document).trigger("groupedited", [editing]); // shows it in the Information panel
+      clearImage();
+      closeFormModal(modal, opener);
+      $(".toast-notif__added .toast-text").text("Banner image successfully updated.");
+      translatePage();
+      $(".toast-notif__added").show().delay(5000).fadeOut();
+      return;
+    }
+
     var banner = {
       id: newId(),
       name: name,
@@ -734,9 +843,11 @@ $(function() {
     var card = buildBannerCard(banner);
     list.append(card);
     $(".sort-select select").trigger("change"); // puts the card in its sorted place
+    updateLiveBadges();
     updateSelection();
     clearImage();
     closeFormModal(modal, opener);
+    $(".toast-notif__added .toast-text").text("Banner image successfully added.");
     card.trigger("click"); // shows it in the Information panel
     card[0].scrollIntoView({ block: "nearest" });
     $(".toast-notif__added").show().delay(5000).fadeOut();
@@ -755,7 +866,7 @@ $(function() {
     changeBannerCount(all[widget].length - before.length);
   });
 });
-// End Add Banner Image popup
+// End Add and Edit Banner Image popup
 
 // Edit group popup (banner groups page)
 $(function() {

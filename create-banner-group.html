@@ -51,7 +51,7 @@
             <label class="drop-zone">
               <input type="file" id="add-file" accept="image/*" aria-describedby="add-error">
               <img class="drop-preview" alt="" hidden>
-              <span class="drop-text"><strong>Choose an image</strong><span>or drop it here</span></span>
+              <span class="drop-text"><strong>Choose an image</strong><span>or drop it here</span></span><span class="drop-change">Change image</span>
             </label>
             <label class="add-field" for="add-name"><span>Banner name</span>
               <input type="text" id="add-name" maxlength="40" autocomplete="off">
@@ -68,10 +68,13 @@
           </div>
           <div class="modal_btn--holder">
             <button class="btn-cancel mgn-right" type="button" ripple>Cancel</button>
-            <button class="btn-delete" type="submit" ripple>Add</button>
+            <button class="btn-delete" type="submit" ripple><span class="submit-text">Add</span></button>
           </div>
         </form>
       </div>
+    </div>
+    <div class="toast-notif toast-notif__deployed" role="status">
+      <div class="toast-notif__box"><span class="toast-text"><span class="deploy-message"></span> <a href="test-store.html">View test page</a></span><span class="x-icon"><img src="images/x-icon.svg"></span></div>
     </div>
     <div class="toast-notif toast-notif__added" role="status">
       <div class="toast-notif__box"><span class="toast-text">Banner image successfully added.</span><span class="x-icon"><img src="images/x-icon.svg"></span></div>
@@ -134,7 +137,8 @@
               <ul class="action-holder">
                 <li>
                   <button class="action-btn delItemsImages" type="button" ripple><img src="images/trash-icon.svg"><span class="action-txt">Delete</span></button>
-                  <button class="action-btn" type="button" ripple><img src="images/edit-icon.svg"><span class="action-txt">Edit</span></button>
+                  <button class="action-btn editItemsImages" type="button" ripple><img src="images/edit-icon.svg"><span class="action-txt">Edit</span></button>
+                  <button class="action-btn deployItemsImages" type="button" ripple><img src="images/rocket-icon.svg"><span class="action-txt">Deploy</span></button>
                 </li>
               </ul>
             </div>
@@ -145,40 +149,40 @@
           <div class="bannergroup-holder">
             <!-- Row 1-->
             <ul> 
-                            <li>
+                            <li data-banner="sample-1">
                               <label class="checkbox-holder checkbox-hidden">
                                 <input class="child" type="checkbox"><span class="checkmark"></span>
                               </label>
                               <div class="folder-icon"><img src="images/banner-sample.svg"></div>
-                              <div class="folder-info"><span class="use-status">Used</span><span class="folder_title">Banner 001</span><span class="folder__date">May 18, 2019 ~ June 1, 2019</span></div>
+                              <div class="folder-info"><span class="use-status is-unused">Unused</span><span class="folder_title">Banner 001</span><span class="folder__date">May 18, 2019 ~ June 1, 2019</span></div>
                             </li>
-                            <li>
+                            <li data-banner="sample-2">
                               <label class="checkbox-holder checkbox-hidden">
                                 <input class="child" type="checkbox"><span class="checkmark"></span>
                               </label>
                               <div class="folder-icon"><img src="images/banner-sample.svg"></div>
-                              <div class="folder-info"><span class="use-status">Used</span><span class="folder_title">Banner 002</span><span class="folder__date">May 18, 2019 ~ June 1, 2019</span></div>
+                              <div class="folder-info"><span class="use-status is-unused">Unused</span><span class="folder_title">Banner 002</span><span class="folder__date">May 18, 2019 ~ June 1, 2019</span></div>
                             </li>
-                            <li>
+                            <li data-banner="sample-3">
                               <label class="checkbox-holder checkbox-hidden">
                                 <input class="child" type="checkbox"><span class="checkmark"></span>
                               </label>
                               <div class="folder-icon"><img src="images/banner-sample.svg"></div>
-                              <div class="folder-info"><span class="use-status">Used</span><span class="folder_title">Banner 003</span><span class="folder__date">May 18, 2019 ~ June 1, 2019</span></div>
+                              <div class="folder-info"><span class="use-status is-unused">Unused</span><span class="folder_title">Banner 003</span><span class="folder__date">May 18, 2019 ~ June 1, 2019</span></div>
                             </li>
-                            <li>
+                            <li data-banner="sample-4">
                               <label class="checkbox-holder checkbox-hidden">
                                 <input class="child" type="checkbox"><span class="checkmark"></span>
                               </label>
                               <div class="folder-icon"><img src="images/banner-sample.svg"></div>
-                              <div class="folder-info"><span class="use-status">Used</span><span class="folder_title">Banner 004</span><span class="folder__date">May 18, 2019 ~ June 1, 2019</span></div>
+                              <div class="folder-info"><span class="use-status is-unused">Unused</span><span class="folder_title">Banner 004</span><span class="folder__date">May 18, 2019 ~ June 1, 2019</span></div>
                             </li>
-                            <li>
+                            <li data-banner="sample-5">
                               <label class="checkbox-holder checkbox-hidden">
                                 <input class="child" type="checkbox"><span class="checkmark"></span>
                               </label>
                               <div class="folder-icon"><img src="images/banner-sample.svg"></div>
-                              <div class="folder-info"><span class="use-status">Used</span><span class="folder_title">Banner 005</span><span class="folder__date">May 18, 2019 ~ June 1, 2019</span></div>
+                              <div class="folder-info"><span class="use-status is-unused">Unused</span><span class="folder_title">Banner 005</span><span class="folder__date">May 18, 2019 ~ June 1, 2019</span></div>
                             </li>
             </ul>
           </div>
@@ -196,7 +200,7 @@
                 <li><small>Banner code</small><span data-info="code">BNR-PSJ4VD</span></li>
                 <li><small>Dimensions (px)</small><span data-info="size">200 x 200</span></li>
                 <li><small>Location</small><span data-info="location">PC</span></li>
-                <li><small>Status</small><span data-info="status">Used</span></li>
+                <li><small>Status</small><span data-info="status">Unused</span></li>
               </ul>
             </div>
             <hr class="line">

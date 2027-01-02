@@ -8,7 +8,7 @@
   var messages = {
     disabled: ["is disabled", "Enable it in the app to show its banners."],
     location: ["is for the other view", "Its location is set to "],
-    dates: ["has no banner for this date", "Add a banner for this date in the app, or test another date."]
+    dates: ["has no banner for this date", "Deploy a banner for this date in the app, or test another date."]
   };
 
   function pad(n) { return String(n).padStart(2, "0"); }
@@ -43,8 +43,8 @@
 
   function fillSlot(slot, group, index) {
     if (!group) {
-      var box = showMessage(slot, index ? "Middle banner" : "No group is deployed yet",
-        index ? "Deploy a second group in the app to fill this place." : "In the app, tick a group and press Deploy. Its banners will show here.");
+      var box = showMessage(slot, index ? "Middle banner" : "No banner is deployed yet",
+        index ? "Deploy a banner from another group to fill this place." : "In the app, open a group, tick a banner and press Deploy. It will show here.");
       if (!index) add(box, "a", "Open the app").href = "index.html";
       return;
     }
@@ -61,7 +61,19 @@
     }
   }
 
+  // Preview of one banner, opened from the app. It shows even if it isn't live or its dates are over.
+  function previewed() {
+    if (location.hash !== "#preview") return null;
+    try {
+      var wanted = JSON.parse(localStorage.getItem("bannerManagement.preview"));
+      return BannerWidget.find(wanted.widget, wanted.id) || null;
+    } catch (e) { return null; }
+  }
+
   function update() {
+    var preview = previewed();
+    document.getElementById("preview-note").hidden = !preview;
+    document.getElementById("back").href = preview ? "create-banner-group.html" : "index.html";
     var groups = BannerWidget.groups();
     store.classList.toggle("mobile", device() === "Mobile");
     var shown = [0, 1].map(function(i) {
@@ -78,7 +90,13 @@
       groups.forEach(function(g) { add(pick, "option", g.name).value = g.code; });
       pick.value = group ? group.code : "";
       pick.disabled = !groups.length;
-      fillSlot(slots[i], group, i);
+      if (preview && !i) {
+        pick.disabled = true;
+        document.getElementById("preview-name").textContent = preview.name + ", " + preview.dates;
+        BannerWidget.render(slots[0], [preview]);
+      } else {
+        fillSlot(slots[i], group, i);
+      }
     });
   }
 
@@ -107,6 +125,8 @@
   picks.forEach(function(pick, i) {
     pick.addEventListener("change", function() { chosen[i] = pick.value; update(); });
   });
+  document.getElementById("end-preview").addEventListener("click", function() { location.hash = "top"; });
+  addEventListener("hashchange", update);
   addEventListener("storage", update); // changes made in the app in another tab show right away
   addEventListener("pageshow", function(e) { if (e.persisted) update(); });
   update();

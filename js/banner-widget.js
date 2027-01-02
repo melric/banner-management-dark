@@ -3,7 +3,7 @@
 // an online database; the rest can stay.
 var BannerWidget = (function() {
   var SAMPLE_BANNERS = [1, 2, 3, 4, 5].map(function(n) {
-    return { name: "Banner 00" + n, dates: "May 18, 2019 ~ June 1, 2019", src: "images/banner-sample.svg" };
+    return { id: "sample-" + n, name: "Banner 00" + n, dates: "May 18, 2019 ~ June 1, 2019", src: "images/banner-sample.svg" };
   });
 
   function read(key) {
@@ -11,17 +11,29 @@ var BannerWidget = (function() {
   }
 
   function loadData() {
-    return { deployed: read("deployed"), edits: read("groups"), banners: read("banners") };
+    return { deployed: read("deployed"), edits: read("groups"), banners: read("banners"), sampleEdits: read("sampleEdits") };
   }
 
-  // Deployed groups, newest first
+  // Every banner of a group, live or not
+  function allBanners(data, code) {
+    var edits = data.sampleEdits[code] || {};
+    return SAMPLE_BANNERS.map(function(banner) {
+      return Object.assign({}, banner, edits[banner.id]);
+    }).concat(data.banners[code] || []);
+  }
+  function find(code, id) {
+    return allBanners(loadData(), code).find(function(banner) { return banner.id === id; });
+  }
+
+  // Groups with live banners, newest first
   function groups() {
     var data = loadData();
     return Object.keys(data.deployed).map(function(code) {
       var group = Object.assign({ on: true, location: "PC" }, data.deployed[code], data.edits[code]);
       group.code = code;
       group.at = data.deployed[code].at;
-      group.banners = SAMPLE_BANNERS.concat(data.banners[code] || []);
+      var items = data.deployed[code].items; // no list: every banner is live
+      group.banners = allBanners(data, code).filter(function(banner) { return !items || items.indexOf(banner.id) >= 0; });
       return group;
     }).sort(function(a, b) { return b.at - a.at; });
   }
@@ -84,5 +96,5 @@ var BannerWidget = (function() {
     }
   }
 
-  return { groups: groups, result: result, render: render };
+  return { groups: groups, find: find, result: result, render: render };
 })();

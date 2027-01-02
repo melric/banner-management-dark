@@ -7,9 +7,13 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500&family=Outfit:wght@400;500;600&display=swap">
     <link rel="stylesheet" href="css/test-store.css">
   </head>
-  <body>
+  <body id="top">
     <section class="tester" aria-label="Test controls">
-      <div class="tester-top"><strong>Test page</strong><a href="index.html">Back to the app</a></div>
+      <div class="tester-top"><strong>Test page</strong><a id="back" href="index.html">Back to the app</a></div>
+      <div class="preview-note" id="preview-note" hidden>
+        <p>Preview only: <b id="preview-name"></b>. Customers see it after you deploy it, on its dates.</p>
+        <button type="button" id="end-preview">Show deployed banners</button>
+      </div>
       <div class="controls">
         <fieldset><legend>View as</legend>
           <label><input type="radio" name="device" value="PC"><span>PC</span></label>

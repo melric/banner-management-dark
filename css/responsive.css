@@ -48,6 +48,7 @@ img { max-width: 100%; }
 /* Korean and Japanese wrapping */
 :lang(ko) { word-break: keep-all; }
 .use-status { width: auto; min-width: 38px; display: table; }
+.use-status.is-unused { background: #4a5372; }
 
 /* App switched off: everything but the switch is greyed out */
 .header .logo, .header .container-right, .content { transition: opacity 200ms, filter 200ms; }
@@ -83,6 +84,11 @@ img { max-width: 100%; }
 .drop-zone:focus-within { border-color: #8369fb; }
 .drop-zone.has-image { border-style: solid; }
 .drop-zone.has-image .drop-text { display: none; }
+.drop-change {
+  display: none; position: absolute; right: 8px; bottom: 8px; padding: 2px 10px; border-radius: 12px;
+  background: rgba(37, 41, 58, .88); color: #fff; font-size: 13px; line-height: 20px; pointer-events: none;
+}
+.has-image .drop-change { display: block; }
 .drop-preview { width: 100%; height: 100%; object-fit: contain; }
 .drop-preview[hidden] { display: none; }
 .drop-text strong { display: block; color: #6e50fa; font-weight: 500; }
