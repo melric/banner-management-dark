@@ -103,7 +103,7 @@ img { max-width: 100%; }
 .add-field input:focus { border-color: #8369fb; box-shadow: 0 0 0 2px rgba(131, 105, 251, .25); }
 .add-field input[aria-invalid], .drop-zone:has([aria-invalid]) { border-color: #E1184C; }
 .add-dates { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.upload-zone { box-sizing: border-box; height: 40px; margin: 0; }
+.upload-zone { box-sizing: border-box; height: 84px; margin: 0; }
 .upload-zone .drop-text strong { font-size: 14px; }
 .upload-list { display: flex; flex-wrap: wrap; gap: 8px; }
 .upload-list li { position: relative; margin-bottom: 14px; }

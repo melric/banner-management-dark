@@ -62,7 +62,7 @@ document.addEventListener("click", closeAllSelect);
 // End Custom Select
 
 // Saved changes. Kept in this browser only, because the app has no database.
-var GROUPS_KEY = "bannerManagement.groups";   // edits: { widget code: { name, count, location, placement, on } }
+var GROUPS_KEY = "bannerManagement.groups";   // edits: { widget code: { name, location, placement, on } }
 var BANNERS_KEY = "bannerManagement.banners"; // added images: { widget code: [{ id, name, dates, size, src }] }
 var DEPLOYED_KEY = "bannerManagement.deployed"; // live banners: { widget code: { name, location, on, at, items: [banner ids] } }
 var SAMPLE_EDITS_KEY = "bannerManagement.sampleEdits"; // edits to the five sample banners: { widget code: { banner id: {...} } }
@@ -97,7 +97,6 @@ function readOpenGroup() {
     name: "Contrast Stitch Flap",
     widget: "banner-product-mngt-display001",
     size: "200 x 200",
-    count: "20",
     location: "PC"
   }, readStore(OPEN_GROUP_KEY));
   $.extend(group, readStore(GROUPS_KEY)[group.widget]);
@@ -109,7 +108,6 @@ function saveGroup(card) {
   var groups = readStore(GROUPS_KEY);
   groups[card.attr("data-widget")] = {
     name: card.data("sortName"),
-    count: card.attr("data-count"),
     location: card.attr("data-location"),
     placement: card.attr("data-placement"), // left out until chosen in Edit
     on: card.find(".status-switch input").prop("checked")
@@ -147,13 +145,9 @@ function fillBannerCard(card, banner) {
   return card.data({ sortName: banner.name, sortDate: Date.parse(banner.dates.split("~")[0]) });
 }
 
-function changeBannerCount(difference) {
-  var group = readOpenGroup();
-  var groups = readStore(GROUPS_KEY);
-  groups[group.widget] = $.extend({}, groups[group.widget], {
-    count: String(Math.max(0, Number(group.count) + difference))
-  });
-  writeStore(GROUPS_KEY, groups);
+// Five sample banners, plus the ones added to the group
+function bannerCount(widget) {
+  return 5 + (readStore(BANNERS_KEY)[widget] || []).length;
 }
 
 // Shrinks a picture so it fits in the browser's storage. Gives { src, size }, or null if it isn't an image.
@@ -240,7 +234,6 @@ $(function() {
     var saved = groups[$(this).attr("data-widget")];
     if (!saved) return;
     if (saved.name) $(this).find(".folder_title").text(saved.name);
-    if (saved.count) $(this).attr("data-count", saved.count);
     if (saved.location) $(this).attr("data-location", saved.location);
     if (saved.placement) $(this).attr("data-placement", saved.placement);
     if (typeof saved.on === "boolean") $(this).find(".status-switch input").prop("checked", saved.on);
@@ -640,7 +633,7 @@ $(function() {
       date: card.find(".folder__date").attr("data-date-en"),
       widget: card.attr("data-widget"),
       size: card.attr("data-size"),
-      count: card.attr("data-count"),
+      count: String(bannerCount(card.attr("data-widget"))),
       placement: cardPlacement(card),
       location: card.attr("data-location"),
       status: card.find(".status-switch input").prop("checked") ? "Enabled" : "Disabled"
@@ -852,7 +845,6 @@ $(function() {
     if (!saveBanners(readOpenGroup().widget, [banner])) {
       return showFormError(modal, "The browser's storage is full. Use fewer images.", fileInput);
     }
-    changeBannerCount(1);
 
     var card = buildBannerCard(banner);
     list.append(card);
@@ -877,7 +869,6 @@ $(function() {
     });
     if (all[widget].length === before.length) return;
     writeStore(BANNERS_KEY, all);
-    changeBannerCount(all[widget].length - before.length);
   });
 });
 // End Add and Edit Banner Image popup
@@ -889,7 +880,6 @@ $(function() {
 
   var opener = $(".editItemsBanner");
   var nameInput = $("#edit-name");
-  var countInput = $("#edit-count");
   var fileInput = $("#edit-files");
   var uploads = modal.find(".upload-list");
   var card = $();
@@ -899,31 +889,32 @@ $(function() {
   function radio(name, value) {
     return modal.find('input[name="' + name + '"][value="' + value + '"]');
   }
-  function addToCount(difference) {
-    countInput.val(Math.max(0, (parseInt(countInput.val(), 10) || 0) + difference));
-  }
-
+  // Any number of pictures, added in the order they were chosen
   function useFiles(files) {
+    var queue = Array.prototype.slice.call(files);
     showFormError(modal, "");
-    Array.prototype.forEach.call(files, function(file) {
-      prepareImage(file, function(result) {
-        if (!result) return showFormError(modal, "This file can't be opened as an image. Try a JPG or PNG.", fileInput);
-        var image = { id: newId(), src: result.src, size: result.size };
-        images.push(image);
-        addToCount(1);
-        var item = $('<li><img alt=""><button type="button" aria-label="Remove image">&times;</button></li>');
-        item.find("img").attr("src", image.src);
-        item.find("button").on("click", function() {
-          images.splice(images.indexOf(image), 1);
-          item.remove();
-          addToCount(-1);
-          fileInput.trigger("focus");
-        });
-        uploads.append(item);
-        translatePage();
-      });
-    });
     fileInput.val(""); // lets the same file be chosen again
+    (function next() {
+      if (!queue.length) return;
+      prepareImage(queue.shift(), function(result) {
+        if (result) addImage(result);
+        else showFormError(modal, "This file can't be opened as an image. Try a JPG or PNG.", fileInput);
+        next();
+      });
+    })();
+  }
+  function addImage(result) {
+    var image = { id: newId(), src: result.src, size: result.size };
+    var item = $('<li><img alt=""><button type="button" aria-label="Remove image">&times;</button></li>');
+    images.push(image);
+    item.find("img").attr("src", image.src);
+    item.find("button").on("click", function() {
+      images.splice(images.indexOf(image), 1);
+      item.remove();
+      fileInput.trigger("focus");
+    });
+    uploads.append(item);
+    translatePage();
   }
 
   opener.on("click", function() {
@@ -935,7 +926,6 @@ $(function() {
     showFormError(modal, "");
     shownName = card.find(".folder_title").text().trim();
     nameInput.val(shownName);
-    countInput.val(card.attr("data-count"));
     radio("edit-placement", cardPlacement(card)).prop("checked", true);
     radio("edit-location", card.attr("data-location")).prop("checked", true);
     radio("edit-status", card.find(".status-switch input").prop("checked") ? "Enabled" : "Disabled").prop("checked", true);
@@ -948,9 +938,7 @@ $(function() {
   modal.find("form").on("submit", function(e) {
     e.preventDefault();
     var name = nameInput.val().trim();
-    var count = countInput.val().trim();
     if (!name) return showFormError(modal, "Enter a group name.", nameInput);
-    if (!/^\d{1,4}$/.test(count)) return showFormError(modal, "Enter a whole number from 0 to 9999.", countInput);
 
     var widget = card.attr("data-widget");
     if (images.length) {
@@ -974,7 +962,6 @@ $(function() {
       card.data("sortName", name).find(".folder_title").text(name);
     }
     card.attr({
-      "data-count": String(Number(count)),
       "data-placement": modal.find('input[name="edit-placement"]:checked').val(),
       "data-location": modal.find('input[name="edit-location"]:checked').val()
     });

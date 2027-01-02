@@ -8,7 +8,7 @@
 
     <link rel="stylesheet" type="text/css" href="css/reset.css?v=07bc27f7">
     <link rel="stylesheet" type="text/css" href="css/main.css?v=6b8a365d">
-    <link rel="stylesheet" type="text/css" href="css/responsive.css?v=89b20a9a">
+    <link rel="stylesheet" type="text/css" href="css/responsive.css?v=d9613e33">
   </head>
   <body>
     <div class="modal modal__delete--group">
@@ -51,16 +51,11 @@
             <label class="add-field" for="edit-name"><span>Group name</span>
               <input type="text" id="edit-name" maxlength="40" autocomplete="off">
             </label>
-            <div class="add-dates">
-              <label class="add-field" for="edit-count"><span>Number of banner</span>
-                <input type="number" id="edit-count" min="0" max="9999" step="1" inputmode="numeric">
+            <div class="add-field upload-field"><span>Banner images</span>
+              <label class="drop-zone upload-zone">
+                <input type="file" id="edit-files" accept="image/*" multiple>
+                <span class="drop-text"><strong>Upload images</strong><span>Choose one or more, or drop them here</span></span>
               </label>
-              <div class="add-field"><span>Banner images</span>
-                <label class="drop-zone upload-zone">
-                  <input type="file" id="edit-files" accept="image/*" multiple>
-                  <span class="drop-text"><strong>Upload images</strong></span>
-                </label>
-              </div>
             </div>
             <ul class="upload-list"></ul>
             <fieldset class="add-field segmented"><legend>Placement</legend>
@@ -166,7 +161,7 @@
           <div class="bannergroup-holder">
             <!-- Banner List-->
             <ul> 
-                            <li data-widget="banner-product-mngt-display001" data-size="200 x 200" data-count="20" data-location="PC"><a class="link-icon" href="create-banner-group.html"></a>
+                            <li data-widget="banner-product-mngt-display001" data-size="200 x 200" data-location="PC"><a class="link-icon" href="create-banner-group.html"></a>
                               <label class="checkbox-holder checkbox-hidden">
                                 <input class="child" type="checkbox"><span class="checkmark"></span>
                               </label>
@@ -177,7 +172,7 @@
                                 </label>
                               </div>
                             </li>
-                            <li data-widget="banner-product-mngt-display002" data-size="300 x 250" data-count="12" data-location="PC"><a class="link-icon" href="create-banner-group.html"></a>
+                            <li data-widget="banner-product-mngt-display002" data-size="300 x 250" data-location="PC"><a class="link-icon" href="create-banner-group.html"></a>
                               <label class="checkbox-holder checkbox-hidden">
                                 <input class="child" type="checkbox"><span class="checkmark"></span>
                               </label>
@@ -188,7 +183,7 @@
                                 </label>
                               </div>
                             </li>
-                            <li data-widget="banner-product-mngt-display003" data-size="728 x 90" data-count="8" data-location="PC"><a class="link-icon" href="create-banner-group.html"></a>
+                            <li data-widget="banner-product-mngt-display003" data-size="728 x 90" data-location="PC"><a class="link-icon" href="create-banner-group.html"></a>
                               <label class="checkbox-holder checkbox-hidden">
                                 <input class="child" type="checkbox"><span class="checkmark"></span>
                               </label>
@@ -199,7 +194,7 @@
                                 </label>
                               </div>
                             </li>
-                            <li data-widget="banner-product-mngt-display004" data-size="320 x 100" data-count="15" data-location="Mobile"><a class="link-icon" href="create-banner-group.html"></a>
+                            <li data-widget="banner-product-mngt-display004" data-size="320 x 100" data-location="Mobile"><a class="link-icon" href="create-banner-group.html"></a>
                               <label class="checkbox-holder checkbox-hidden">
                                 <input class="child" type="checkbox"><span class="checkmark"></span>
                               </label>
@@ -210,7 +205,7 @@
                                 </label>
                               </div>
                             </li>
-                            <li data-widget="banner-product-mngt-display005" data-size="970 x 250" data-count="6" data-location="PC"><a class="link-icon" href="create-banner-group.html"></a>
+                            <li data-widget="banner-product-mngt-display005" data-size="970 x 250" data-location="PC"><a class="link-icon" href="create-banner-group.html"></a>
                               <label class="checkbox-holder checkbox-hidden">
                                 <input class="child" type="checkbox"><span class="checkmark"></span>
                               </label>
@@ -221,7 +216,7 @@
                                 </label>
                               </div>
                             </li>
-                            <li data-widget="banner-product-mngt-display006" data-size="300 x 600" data-count="10" data-location="PC"><a class="link-icon" href="create-banner-group.html"></a>
+                            <li data-widget="banner-product-mngt-display006" data-size="300 x 600" data-location="PC"><a class="link-icon" href="create-banner-group.html"></a>
                               <label class="checkbox-holder checkbox-hidden">
                                 <input class="child" type="checkbox"><span class="checkmark"></span>
                               </label>
@@ -232,7 +227,7 @@
                                 </label>
                               </div>
                             </li>
-                            <li data-widget="banner-product-mngt-display007" data-size="320 x 50" data-count="18" data-location="Mobile"><a class="link-icon" href="create-banner-group.html"></a>
+                            <li data-widget="banner-product-mngt-display007" data-size="320 x 50" data-location="Mobile"><a class="link-icon" href="create-banner-group.html"></a>
                               <label class="checkbox-holder checkbox-hidden">
                                 <input class="child" type="checkbox"><span class="checkmark"></span>
                               </label>
@@ -243,7 +238,7 @@
                                 </label>
                               </div>
                             </li>
-                            <li data-widget="banner-product-mngt-display008" data-size="1200 x 400" data-count="9" data-location="PC"><a class="link-icon" href="create-banner-group.html"></a>
+                            <li data-widget="banner-product-mngt-display008" data-size="1200 x 400" data-location="PC"><a class="link-icon" href="create-banner-group.html"></a>
                               <label class="checkbox-holder checkbox-hidden">
                                 <input class="child" type="checkbox"><span class="checkmark"></span>
                               </label>
@@ -254,7 +249,7 @@
                                 </label>
                               </div>
                             </li>
-                            <li data-widget="banner-product-mngt-display009" data-size="250 x 250" data-count="14" data-location="PC"><a class="link-icon" href="create-banner-group.html"></a>
+                            <li data-widget="banner-product-mngt-display009" data-size="250 x 250" data-location="PC"><a class="link-icon" href="create-banner-group.html"></a>
                               <label class="checkbox-holder checkbox-hidden">
                                 <input class="child" type="checkbox"><span class="checkmark"></span>
                               </label>
@@ -265,7 +260,7 @@
                                 </label>
                               </div>
                             </li>
-                            <li data-widget="banner-product-mngt-display010" data-size="1080 x 1080" data-count="24" data-location="Mobile"><a class="link-icon" href="create-banner-group.html"></a>
+                            <li data-widget="banner-product-mngt-display010" data-size="1080 x 1080" data-location="Mobile"><a class="link-icon" href="create-banner-group.html"></a>
                               <label class="checkbox-holder checkbox-hidden">
                                 <input class="child" type="checkbox"><span class="checkmark"></span>
                               </label>
@@ -276,7 +271,7 @@
                                 </label>
                               </div>
                             </li>
-                            <li data-widget="banner-product-mngt-display011" data-size="336 x 280" data-count="16" data-location="PC"><a class="link-icon" href="create-banner-group.html"></a>
+                            <li data-widget="banner-product-mngt-display011" data-size="336 x 280" data-location="PC"><a class="link-icon" href="create-banner-group.html"></a>
                               <label class="checkbox-holder checkbox-hidden">
                                 <input class="child" type="checkbox"><span class="checkmark"></span>
                               </label>
@@ -287,7 +282,7 @@
                                 </label>
                               </div>
                             </li>
-                            <li data-widget="banner-product-mngt-display012" data-size="640 x 320" data-count="11" data-location="Mobile"><a class="link-icon" href="create-banner-group.html"></a>
+                            <li data-widget="banner-product-mngt-display012" data-size="640 x 320" data-location="Mobile"><a class="link-icon" href="create-banner-group.html"></a>
                               <label class="checkbox-holder checkbox-hidden">
                                 <input class="child" type="checkbox"><span class="checkmark"></span>
                               </label>
@@ -323,7 +318,7 @@
       </div>
     </div>
     <script src="js/jquery-3.3.1.min.js?v=05e1ad0c"></script>
-    <script src="js/script.js?v=8defe888"></script>
-    <script src="js/i18n.js?v=72893a00"></script>
+    <script src="js/script.js?v=37552178"></script>
+    <script src="js/i18n.js?v=b9be9091"></script>
   </body>
 </html>
