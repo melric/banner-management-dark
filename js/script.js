@@ -61,8 +61,14 @@ function closeAllSelect(elmnt) {
 document.addEventListener("click", closeAllSelect);
 // End Custom Select
 
+// The Back button can bring back an old copy of the page: load it again so it shows the latest changes
+window.addEventListener("pageshow", function(e) {
+  if (e.persisted) location.reload();
+});
+
 // Saved changes. Kept in this browser only, because the app has no database.
 var GROUPS_KEY = "bannerManagement.groups";   // edits: { widget code: { name, location, placement, on } }
+var CREATED_KEY = "bannerManagement.created"; // groups made with Create: { widget code: { name, date } }
 var BANNERS_KEY = "bannerManagement.banners"; // added images: { widget code: [{ id, name, dates, size, src }] }
 var DEPLOYED_KEY = "bannerManagement.deployed"; // live banners: { widget code: { name, location, on, at, items: [banner ids] } }
 var SAMPLE_EDITS_KEY = "bannerManagement.sampleEdits"; // edits to the five sample banners: { widget code: { banner id: {...} } }
@@ -145,9 +151,32 @@ function fillBannerCard(card, banner) {
   return card.data({ sortName: banner.name, sortDate: Date.parse(banner.dates.split("~")[0]) });
 }
 
-// Five sample banners, plus the ones added to the group
+// The original groups start with five sample banners. Created groups start empty.
+function sampleCount(widget) {
+  return readStore(CREATED_KEY)[widget] ? 0 : 5;
+}
 function bannerCount(widget) {
-  return 5 + (readStore(BANNERS_KEY)[widget] || []).length;
+  return sampleCount(widget) + (readStore(BANNERS_KEY)[widget] || []).length;
+}
+
+// A new group card, copied from the layout of the first card in the page
+var groupTemplate = $(".bannergroup-holder li[data-widget]").first().clone();
+function buildGroupCard(widget, group) {
+  var card = groupTemplate.clone().attr("data-widget", widget).removeAttr("data-size data-location data-placement");
+  card.find(".folder_title").text(group.name);
+  card.find(".folder__date").text(group.date);
+  return card.attr("data-location", "PC").data({ sortName: group.name, sortDate: Date.parse(group.date) });
+}
+function nextWidget() {
+  var highest = Object.keys(readStore(CREATED_KEY)).reduce(function(top, widget) {
+    return Math.max(top, Number(widget.replace(/\D/g, "")));
+  }, 12); // the page has 12 original groups
+  return "banner-product-mngt-display" + padNumber(highest + 1, 3);
+}
+// Dimensions of a created group: those of its first banner
+function groupSize(card) {
+  var first = (readStore(BANNERS_KEY)[card.attr("data-widget")] || [])[0];
+  return card.attr("data-size") || (first && first.size);
 }
 
 // Shrinks a picture so it fits in the browser's storage. Gives { src, size }, or null if it isn't an image.
@@ -187,7 +216,7 @@ function newId() {
 
 function buildBannerCard(banner) {
   var card = $(
-    '<li><label class="checkbox-holder checkbox-hidden"><input class="child" type="checkbox"><span class="checkmark"></span></label>' +
+    '<li><label class="checkbox-holder checkbox-hidden"><input class="child" type="checkbox" autocomplete="off"><span class="checkmark"></span></label>' +
     '<div class="folder-icon"><img alt=""></div>' +
     '<div class="folder-info"><span class="use-status"></span><span class="folder_title"></span><span class="folder__date"></span></div></li>'
   );
@@ -230,6 +259,12 @@ $(function() {
 
   // Bring back saved changes
   var groups = readStore(GROUPS_KEY);
+  var created = readStore(CREATED_KEY);
+  if (groupTemplate.length) {
+    Object.keys(created).forEach(function(widget) {
+      $(".bannergroup-holder > ul").append(buildGroupCard(widget, created[widget]));
+    });
+  }
   $(".bannergroup-holder li[data-widget]").each(function() {
     var saved = groups[$(this).attr("data-widget")];
     if (!saved) return;
@@ -239,6 +274,7 @@ $(function() {
     if (typeof saved.on === "boolean") $(this).find(".status-switch input").prop("checked", saved.on);
   });
   if ($(".modal__add--image").length) {
+    if (!sampleCount(readOpenGroup().widget)) $(".bannergroup-holder li[data-banner]").remove();
     var sampleEdits = readStore(SAMPLE_EDITS_KEY)[readOpenGroup().widget] || {};
     $(".bannergroup-holder li[data-banner]").each(function() {
       var edit = sampleEdits[$(this).attr("data-banner")];
@@ -343,6 +379,8 @@ function updateSelection() {
   $(".bannergroup-holder").toggleClass("has-selection", checked > 0);
   $(".addBannerImage").prop("disabled", checked > 0)
     .attr("title", checked > 0 ? "Unselect the banners first" : null);
+  $(".createBannerGroup").prop("disabled", checked > 0)
+    .attr("title", checked > 0 ? "Unselect the groups first" : null);
 
   if (checked > 0) {
     $(".action-holder").stop(true, true).fadeIn(100);
@@ -491,11 +529,16 @@ $(function() {
   // Deleted groups and banners are no longer live
   $(".btn-delete__group").on("click", function() {
     setTimeout(function() {
-      var deployed = readStore(DEPLOYED_KEY);
-      Object.keys(deployed).forEach(function(code) {
-        if (!$('.bannergroup-holder li[data-widget="' + code + '"]').length) delete deployed[code];
-      });
-      writeStore(DEPLOYED_KEY, deployed);
+      function gone(code) { return !$('.bannergroup-holder li[data-widget="' + code + '"]').length; }
+      function forget(key, codes) {
+        var saved = readStore(key);
+        codes.forEach(function(code) { delete saved[code]; });
+        writeStore(key, saved);
+      }
+      forget(DEPLOYED_KEY, Object.keys(readStore(DEPLOYED_KEY)).filter(gone));
+      // Created groups are deleted for good, with everything in them
+      var deleted = Object.keys(readStore(CREATED_KEY)).filter(gone);
+      [BANNERS_KEY, GROUPS_KEY, DEPLOYED_KEY, CREATED_KEY].forEach(function(key) { forget(key, deleted); });
     });
   });
   $(".btn-delete__images").on("click", function() {
@@ -632,7 +675,7 @@ $(function() {
       name: card.data("sortName"),
       date: card.find(".folder__date").attr("data-date-en"),
       widget: card.attr("data-widget"),
-      size: card.attr("data-size"),
+      size: groupSize(card),
       count: String(bannerCount(card.attr("data-widget"))),
       placement: cardPlacement(card),
       location: card.attr("data-location"),
@@ -672,7 +715,9 @@ $(function() {
   function showCard(card) {
     list.children().removeClass("is-active");
     card.addClass("is-active");
-    var info = !card.length ? {} : isBannerPage ? bannerInfo(card) : groupInfo(card);
+    var info = card.length ? (isBannerPage ? bannerInfo(card) : groupInfo(card)) :
+      isBannerPage ? { name: openGroup.name, placement: openGroup.placement, location: openGroup.location } : {};
+    if (isBannerPage) $(".info-btn-holder .action-btn__block").prop("disabled", !card.length);
     panel.find("[data-info]").each(function() {
       $(this).removeAttr("data-date-en").text(info[$(this).attr("data-info")] || "-");
     });
@@ -873,7 +918,7 @@ $(function() {
 });
 // End Add and Edit Banner Image popup
 
-// Edit group popup (banner groups page)
+// Create and Edit group popup (banner groups page)
 $(function() {
   var modal = $(".modal__edit--group");
   if (!modal.length) return;
@@ -882,7 +927,7 @@ $(function() {
   var nameInput = $("#edit-name");
   var fileInput = $("#edit-files");
   var uploads = modal.find(".upload-list");
-  var card = $();
+  var card = $(); // the group being edited, or empty when creating one
   var shownName = "";
   var images = []; // new pictures: { id, src, size }
 
@@ -917,20 +962,28 @@ $(function() {
     translatePage();
   }
 
-  opener.on("click", function() {
-    card = tickedGroups().first();
-    if (!card.length) return;
+  function openModal(button, group) {
+    opener = button;
+    card = group;
     images = [];
     uploads.empty();
     fileInput.val("");
     showFormError(modal, "");
     shownName = card.find(".folder_title").text().trim();
+    $("#edit-title").text(card.length ? "Edit banner group" : "Create banner group");
+    modal.find(".submit-text").text(card.length ? "Save" : "Create");
     nameInput.val(shownName);
-    radio("edit-placement", cardPlacement(card)).prop("checked", true);
-    radio("edit-location", card.attr("data-location")).prop("checked", true);
-    radio("edit-status", card.find(".status-switch input").prop("checked") ? "Enabled" : "Disabled").prop("checked", true);
+    radio("edit-placement", card.length ? cardPlacement(card) : "Top").prop("checked", true);
+    radio("edit-location", card.attr("data-location") || "PC").prop("checked", true);
+    radio("edit-status", card.find(".status-switch input").is(":not(:checked)") ? "Disabled" : "Enabled").prop("checked", true);
+    translatePage();
     openFormModal(modal, nameInput);
+  }
+  opener.on("click", function() {
+    var group = tickedGroups().first();
+    if (group.length) openModal($(this), group);
   });
+  $(".createBannerGroup").on("click", function() { openModal($(this), $()); });
   modal.find(".btn-cancel").on("click", function() { closeFormModal(modal, opener); });
   fileInput.on("change", function() { useFiles(Array.prototype.slice.call(this.files)); });
   modal.find(".drop-zone").on("drop", function(e) { useFiles(e.originalEvent.dataTransfer.files); });
@@ -940,13 +993,13 @@ $(function() {
     var name = nameInput.val().trim();
     if (!name) return showFormError(modal, "Enter a group name.", nameInput);
 
-    var widget = card.attr("data-widget");
+    var creating = !card.length;
+    var widget = creating ? nextWidget() : card.attr("data-widget");
     if (images.length) {
-      // The five sample banners are numbered 001 to 005
       var highest = (readStore(BANNERS_KEY)[widget] || []).reduce(function(top, banner) {
         var match = banner.name.match(/^Banner (\d+)$/);
         return match ? Math.max(top, Number(match[1])) : top;
-      }, 5);
+      }, creating ? 0 : sampleCount(widget)); // sample banners are numbered 001 to 005
       var today = new Date();
       var dates = englishDate(today) + " ~ " +
         englishDate(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 14));
@@ -958,7 +1011,12 @@ $(function() {
       }
     }
 
-    if (name !== shownName) { // an untouched name keeps its translations
+    if (creating) {
+      var created = readStore(CREATED_KEY);
+      created[widget] = { name: name, date: englishDate(new Date()) };
+      writeStore(CREATED_KEY, created);
+      card = buildGroupCard(widget, created[widget]).appendTo(".bannergroup-holder > ul");
+    } else if (name !== shownName) { // an untouched name keeps its translations
       card.data("sortName", name).find(".folder_title").text(name);
     }
     card.attr({
@@ -970,9 +1028,13 @@ $(function() {
     updateDisabledGroups();
     updateLiveBadges();
     $(".sort-select select").trigger("change");
+    updateSelection();
     $(document).trigger("groupedited", [card]);
     closeFormModal(modal, opener);
+    if (creating) card[0].scrollIntoView({ block: "nearest" });
+    $(".toast-notif__edited .toast-text").text(creating ? "Banner group successfully created." : "Banner group successfully updated.");
+    translatePage();
     $(".toast-notif__edited").show().delay(5000).fadeOut();
   });
 });
-// End Edit group popup
+// End Create and Edit group popup

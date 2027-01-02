@@ -12,7 +12,7 @@ var BannerWidget = (function() {
   }
 
   function loadData() {
-    return { deployed: read("deployed"), edits: read("groups"), banners: read("banners"), sampleEdits: read("sampleEdits") };
+    return { deployed: read("deployed"), edits: read("groups"), banners: read("banners"), sampleEdits: read("sampleEdits"), created: read("created") };
   }
 
   // Same rule as placementOf() in script.js
@@ -25,6 +25,7 @@ var BannerWidget = (function() {
   // Every banner of a group, live or not
   function allBanners(data, code) {
     var edits = data.sampleEdits[code] || {};
+    if (data.created[code]) return data.banners[code] || []; // created groups have no sample banners
     return SAMPLE_BANNERS.map(function(banner) {
       return Object.assign({}, banner, edits[banner.id]);
     }).concat(data.banners[code] || []);
@@ -44,7 +45,7 @@ var BannerWidget = (function() {
       var items = data.deployed[code].items; // no list: every banner is live
       group.banners = allBanners(data, code).filter(function(banner) { return !items || items.indexOf(banner.id) >= 0; });
       return group;
-    }).sort(function(a, b) { return b.at - a.at; });
+    }).filter(function(group) { return group.banners.length; }).sort(function(a, b) { return b.at - a.at; });
   }
 
   function isActive(banner, day) { // both the first and the last day count

@@ -8,7 +8,7 @@
 
     <link rel="stylesheet" type="text/css" href="css/reset.css?v=07bc27f7">
     <link rel="stylesheet" type="text/css" href="css/main.css?v=6b8a365d">
-    <link rel="stylesheet" type="text/css" href="css/responsive.css?v=d9613e33">
+    <link rel="stylesheet" type="text/css" href="css/responsive.css?v=535fb342">
   </head>
   <body>
     <div class="modal modal__delete--group">
@@ -49,7 +49,7 @@
           <div class="modal_content">
             <p class="center-text add-title" id="add-title">Add a new banner image</p>
             <label class="drop-zone">
-              <input type="file" id="add-file" accept="image/*" aria-describedby="add-error">
+              <input autocomplete="off" type="file" id="add-file" accept="image/*" aria-describedby="add-error">
               <img class="drop-preview" alt="" hidden>
               <span class="drop-text"><strong>Choose an image</strong><span>or drop it here</span></span><span class="drop-change">Change image</span>
             </label>
@@ -58,10 +58,10 @@
             </label>
             <div class="add-dates">
               <label class="add-field" for="add-start"><span>Start date</span>
-                <input type="date" id="add-start">
+                <input autocomplete="off" type="date" id="add-start">
               </label>
               <label class="add-field" for="add-end"><span>End date</span>
-                <input type="date" id="add-end">
+                <input autocomplete="off" type="date" id="add-end">
               </label>
             </div>
             <p class="add-error" id="add-error" role="alert"></p>
@@ -91,7 +91,7 @@
           <div class="holder-left"><a class="logo" href="index.html"><img src="images/mylogo.png" alt="logo"></a></div>
           <div class="holder-right">
             <label class="on-off-switch">
-              <input type="checkbox" checked="true"><span class="switch-slider"></span>
+              <input autocomplete="off" type="checkbox" checked="true"><span class="switch-slider"></span>
             </label>
           </div>
         </div>
@@ -99,12 +99,12 @@
           <div class="holder-left">
             <div class="search-holder">
               <button class="searh-icon" type="button"></button>
-              <input class="search-field" type="text" placeholder="Search">
+              <input autocomplete="off" class="search-field" type="text" placeholder="Search">
             </div>
           </div>
           <div class="holder-right">
             <div class="custom-select">
-              <select value="language" tabindex="-1">
+              <select autocomplete="off" value="language" tabindex="-1">
                 <option value="0" selected>English</option>
                 <option value="1">English</option>
                 <option value="2">Korean</option>
@@ -122,10 +122,10 @@
             <div class="action-box-1">
               <div class="sort-box">
                 <label class="checkbox-holder float-left">
-                  <input type="checkbox" id="parent"><span class="checkmark"></span><span class="indeterminate-mark"></span>
+                  <input autocomplete="off" type="checkbox" id="parent"><span class="checkmark"></span><span class="indeterminate-mark"></span>
                 </label>
                 <div class="custom-select sort-select">
-                  <select value="language" tabindex="-1">
+                  <select autocomplete="off" value="language" tabindex="-1">
                     <option value="0" selected>Ascending</option>
                     <option value="1">Ascending</option>
                     <option value="2">Descending</option>
@@ -151,40 +151,41 @@
             <ul> 
                             <li data-banner="sample-1">
                               <label class="checkbox-holder checkbox-hidden">
-                                <input class="child" type="checkbox"><span class="checkmark"></span>
+                                <input autocomplete="off" class="child" type="checkbox"><span class="checkmark"></span>
                               </label>
                               <div class="folder-icon"><img src="images/banner-sample.svg"></div>
                               <div class="folder-info"><span class="use-status is-unused">Unused</span><span class="folder_title">Banner 001</span><span class="folder__date">May 18, 2019 ~ June 1, 2019</span></div>
                             </li>
                             <li data-banner="sample-2">
                               <label class="checkbox-holder checkbox-hidden">
-                                <input class="child" type="checkbox"><span class="checkmark"></span>
+                                <input autocomplete="off" class="child" type="checkbox"><span class="checkmark"></span>
                               </label>
                               <div class="folder-icon"><img src="images/banner-sample.svg"></div>
                               <div class="folder-info"><span class="use-status is-unused">Unused</span><span class="folder_title">Banner 002</span><span class="folder__date">May 18, 2019 ~ June 1, 2019</span></div>
                             </li>
                             <li data-banner="sample-3">
                               <label class="checkbox-holder checkbox-hidden">
-                                <input class="child" type="checkbox"><span class="checkmark"></span>
+                                <input autocomplete="off" class="child" type="checkbox"><span class="checkmark"></span>
                               </label>
                               <div class="folder-icon"><img src="images/banner-sample.svg"></div>
                               <div class="folder-info"><span class="use-status is-unused">Unused</span><span class="folder_title">Banner 003</span><span class="folder__date">May 18, 2019 ~ June 1, 2019</span></div>
                             </li>
                             <li data-banner="sample-4">
                               <label class="checkbox-holder checkbox-hidden">
-                                <input class="child" type="checkbox"><span class="checkmark"></span>
+                                <input autocomplete="off" class="child" type="checkbox"><span class="checkmark"></span>
                               </label>
                               <div class="folder-icon"><img src="images/banner-sample.svg"></div>
                               <div class="folder-info"><span class="use-status is-unused">Unused</span><span class="folder_title">Banner 004</span><span class="folder__date">May 18, 2019 ~ June 1, 2019</span></div>
                             </li>
                             <li data-banner="sample-5">
                               <label class="checkbox-holder checkbox-hidden">
-                                <input class="child" type="checkbox"><span class="checkmark"></span>
+                                <input autocomplete="off" class="child" type="checkbox"><span class="checkmark"></span>
                               </label>
                               <div class="folder-icon"><img src="images/banner-sample.svg"></div>
                               <div class="folder-info"><span class="use-status is-unused">Unused</span><span class="folder_title">Banner 005</span><span class="folder__date">May 18, 2019 ~ June 1, 2019</span></div>
                             </li>
             </ul>
+            <p class="empty-note">No banners in this group yet. Use Add Banner Image to add the first one.</p>
           </div>
         </div>
         <div class="container-right__info">
@@ -213,7 +214,7 @@
       </div>
     </div>
     <script src="js/jquery-3.3.1.min.js?v=05e1ad0c"></script>
-    <script src="js/script.js?v=37552178"></script>
-    <script src="js/i18n.js?v=b9be9091"></script>
+    <script src="js/script.js?v=885facd3"></script>
+    <script src="js/i18n.js?v=69224b2c"></script>
   </body>
 </html>

@@ -30,6 +30,10 @@ img { max-width: 100%; }
 .bannergroup-holder ul li.is-disabled .link-icon,
 .bannergroup-holder ul li.is-disabled:hover .link-icon { display: none; }
 
+/* Shown while the open group has no banners */
+.empty-note { display: none; padding: 48px 16px; text-align: center; color: #c0cbe6; line-height: 1.5; border: 2px dashed #3a4260; border-radius: 4px; }
+.bannergroup-holder ul:not(:has(li)) + .empty-note { display: block; }
+
 /* Live groups. The badge opens the test page. */
 .live-badge {
   position: absolute; left: 190px; bottom: 24px; padding: 3px 8px; border-radius: 10px;

@@ -51,6 +51,11 @@ var TRANSLATIONS = {
   "Enter the start and end dates.": ["시작일과 종료일을 입력하세요.", "開始日と終了日を入力してください。"],
   "The end date can't be before the start date.": ["종료일은 시작일보다 빠를 수 없습니다.", "終了日は開始日より前にできません。"],
   // Edit group popup
+  "Create banner group": ["새 배너 그룹", "新しいバナーグループ"],
+  "Create": ["만들기", "作成"],
+  "Banner group successfully created.": ["배너 그룹이 생성되었습니다.", "バナーグループを作成しました。"],
+  "Unselect the groups first": ["먼저 그룹 선택을 해제하세요", "先にグループの選択を解除してください"],
+  "No banners in this group yet. Use Add Banner Image to add the first one.": ["이 그룹에는 아직 배너가 없습니다. 배너 이미지 추가로 첫 배너를 추가하세요.", "このグループにはまだバナーがありません。「バナー画像を追加」から最初のバナーを追加してください。"],
   "Edit banner group": ["배너 그룹 편집", "バナーグループを編集"],
   "Banner images": ["배너 이미지", "バナー画像"],
   "Upload images": ["이미지 업로드", "画像をアップロード"],
