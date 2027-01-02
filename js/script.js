@@ -64,6 +64,7 @@ document.addEventListener("click", closeAllSelect);
 // Saved changes. Kept in this browser only, because the app has no database.
 var GROUPS_KEY = "bannerManagement.groups";   // edits: { widget code: { name, count, location, on } }
 var BANNERS_KEY = "bannerManagement.banners"; // added images: { widget code: [{ id, name, dates, size, src }] }
+var DEPLOYED_KEY = "bannerManagement.deployed"; // live groups: { widget code: { name, location, on, at } }
 var OPEN_GROUP_KEY = "bannerManagement.openGroup"; // the group shown on the banner images page
 var memoryStore = {}; // used when the browser blocks storage
 
@@ -126,7 +127,7 @@ function prepareImage(file, done) {
   picture.onload = function() {
     var width = picture.naturalWidth || 300;
     var height = picture.naturalHeight || 150;
-    var scale = Math.min(1, 640 / Math.max(width, height));
+    var scale = Math.min(1, 1280 / Math.max(width, height));
     var canvas = document.createElement("canvas");
     canvas.width = Math.max(1, Math.round(width * scale));
     canvas.height = Math.max(1, Math.round(height * scale));
@@ -200,7 +201,7 @@ $(function() {
   $(".modal__form").on("dragover drop", function(e) { e.preventDefault(); }); // a missed drop must not open the file
   $(".modal__form .drop-zone").on("dragover", function() { $(this).addClass("is-over"); })
     .on("dragleave drop", function() { $(this).removeClass("is-over"); });
-  $(".toast-notif__added .x-icon, .toast-notif__edited .x-icon").on("click", function() {
+  $(".toast-notif__added .x-icon, .toast-notif__edited .x-icon, .toast-notif__deployed .x-icon").on("click", function() {
     $(this).closest(".toast-notif").stop(true, true).hide();
   });
 
@@ -341,6 +342,7 @@ function updateDisableButton() {
   $(".delItemsBanner, .deployItemsBanner, .previewItemsBanner").prop("disabled", !usable).attr("title", hint);
   $(".editItemsBanner").prop("disabled", groups.length !== 1 || !usable)
     .attr("title", hint || (groups.length > 1 ? "Select one group to edit" : null));
+  $(".deployItemsBanner .action-txt").text(allDeployed(groups.not(".is-disabled")) ? "Undeploy" : "Deploy");
   translatePage();
 }
 
@@ -378,6 +380,63 @@ $(function() {
   updateSelection(); // browsers can restore ticked boxes on reload
 });
 // End Select All checkbox / Indeterminate
+
+// Deploy / Undeploy button: deployed groups show on test-store.html
+function allDeployed(groups) {
+  var deployed = readStore(DEPLOYED_KEY);
+  return groups.length > 0 && groups.filter(function() {
+    return !deployed[$(this).attr("data-widget")];
+  }).length === 0;
+}
+
+function updateLiveBadges() {
+  var deployed = readStore(DEPLOYED_KEY);
+  $(".bannergroup-holder li[data-widget]").each(function() {
+    $(this).find(".live-badge").remove();
+    if (deployed[$(this).attr("data-widget")]) {
+      $('<a class="live-badge" href="test-store.html">Live</a>').appendTo(this);
+    }
+  });
+  updateDisableButton();
+}
+
+$(function() {
+  if (!$(".deployItemsBanner").length) return;
+
+  $(".deployItemsBanner").on("click", function() {
+    var groups = tickedGroups().not(".is-disabled");
+    var remove = allDeployed(groups);
+    var deployed = readStore(DEPLOYED_KEY);
+    var now = Date.now();
+    groups.each(function(i) {
+      var code = $(this).attr("data-widget");
+      if (remove) {
+        delete deployed[code];
+      } else if (!deployed[code]) {
+        deployed[code] = { name: $(this).data("sortName"), location: $(this).attr("data-location"), on: true, at: now - i };
+      }
+    });
+    writeStore(DEPLOYED_KEY, deployed);
+    updateLiveBadges();
+    $(".toast-notif").stop(true, true).hide();
+    $(".deploy-message").text(remove ? "Banner group undeployed." : "Banner group deployed.");
+    translatePage();
+    $(".toast-notif__deployed").show().delay(8000).fadeOut();
+  });
+
+  // A deleted group is no longer live
+  $(".btn-delete__group").on("click", function() {
+    setTimeout(function() {
+      var deployed = readStore(DEPLOYED_KEY);
+      Object.keys(deployed).forEach(function(code) {
+        if (!$('.bannergroup-holder li[data-widget="' + code + '"]').length) delete deployed[code];
+      });
+      writeStore(DEPLOYED_KEY, deployed);
+    });
+  });
+  updateLiveBadges();
+});
+// End Deploy
 
 // Ripple Effect Hover
 (function() { var cleanUp, debounce, i, len, ripple, rippleContainer, ripples, showRipple;

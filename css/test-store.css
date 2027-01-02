@@ -1,0 +1,70 @@
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: #d9dde8; color: #17181f; font: 16px/1.5 "Outfit", sans-serif; color-scheme: light; }
+
+/* Test controls, in the app's look */
+.tester { background: #11151f; color: #c0cbe6; padding: 14px 20px 16px; font: 14px/1.4 "Heebo", sans-serif; }
+.tester-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.tester strong { font-size: 18px; font-weight: 400; }
+.tester a { color: #b3a4ff; padding: 10px 0; }
+.controls { display: grid; grid-template-columns: auto 170px 1fr 1fr; gap: 12px 16px; align-items: end; }
+.field { display: grid; gap: 4px; color: #8fa0cb; font-size: 13px; }
+.field input, .field select {
+  width: 100%; height: 44px; padding: 0 10px; border: 1px solid #343b52; border-radius: 4px;
+  background: #25293a; color: #e4e9f7; font: 16px "Heebo", sans-serif; color-scheme: dark;
+}
+fieldset { display: flex; border: 0; margin: 0; padding: 0; }
+legend { padding: 0; margin-bottom: 4px; color: #8fa0cb; font-size: 13px; }
+fieldset label { position: relative; flex: 1; }
+fieldset input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+fieldset span { display: grid; place-items: center; height: 44px; padding: 0 18px; background: #25293a; border: 1px solid #343b52; }
+fieldset label:first-of-type span { border-radius: 4px 0 0 4px; }
+fieldset label:last-of-type span { border-radius: 0 4px 4px 0; }
+fieldset input:checked + span { background: #6e50fa; border-color: #6e50fa; color: #fff; }
+.tester :focus-visible, fieldset input:focus-visible + span { outline: 2px solid #b3a4ff; outline-offset: 2px; }
+
+/* The store */
+.store { background: #fff; margin: 0 auto; }
+.store.mobile { max-width: 390px; margin-block: 24px; border-radius: 18px; overflow: hidden; }
+.store header { display: flex; justify-content: space-between; align-items: center; padding: 14px 24px; }
+.store header b { font-size: 24px; font-weight: 600; }
+.store nav { display: flex; gap: 20px; }
+.store nav a { color: inherit; text-decoration: none; padding: 10px 0; }
+.store nav a:hover { text-decoration: underline; }
+main { max-width: 1240px; margin: 0 auto; padding: 36px 24px 44px; }
+h2 { margin: 0 0 18px; font-size: 32px; line-height: 1.05; font-weight: 500; }
+.products { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+.mobile .products { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.products svg { display: block; width: 100%; border-radius: 6px; }
+.products p { margin: 10px 0 0; line-height: 1.3; }
+.products p + p { margin-top: 2px; color: #5b5f70; }
+footer { padding: 24px; background: #17181f; color: #d5d8e4; text-align: center; font-size: 14px; }
+
+/* Banner places */
+.slot { position: relative; background: #ece8ff; }
+.bw-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.bw-track::-webkit-scrollbar { display: none; }
+.bw-track:focus-visible { outline: 3px solid #6e50fa; outline-offset: -3px; }
+.bw-slide { flex: 0 0 100%; scroll-snap-align: start; display: grid; place-items: center; }
+.bw-slide img { display: block; width: 100%; height: auto; max-height: 460px; object-fit: contain; }
+.bw-arrow {
+  position: absolute; top: calc(50% - 22px); width: 44px; height: 44px; border: 0; border-radius: 50%; cursor: pointer;
+  background: rgba(255, 255, 255, .92); color: #17181f; font: 26px/1 "Outfit", sans-serif;
+}
+.bw-prev { left: 14px; } .bw-next { right: 14px; }
+.bw-arrow:focus-visible { outline: 3px solid #6e50fa; }
+.bw-count { position: absolute; right: 14px; bottom: 12px; padding: 2px 10px; border-radius: 12px; background: rgba(23, 24, 31, .8); color: #fff; font-size: 13px; }
+.empty { display: grid; justify-items: center; align-content: center; gap: 6px; min-height: 230px; padding: 28px 24px; text-align: center; border: 2px dashed #a594fb; }
+.empty b { font-size: 20px; font-weight: 500; }
+.empty p { margin: 0; max-width: 54ch; color: #4b4570; }
+.empty a, .empty button {
+  margin-top: 10px; min-height: 44px; display: inline-flex; align-items: center; padding: 0 20px; border: 0; border-radius: 4px;
+  background: #6e50fa; color: #fff; text-decoration: none; font: 500 16px "Outfit", sans-serif; cursor: pointer;
+}
+.empty :focus-visible { outline: 3px solid #17181f; outline-offset: 2px; }
+
+@media (max-width: 760px) {
+  .controls { grid-template-columns: 1fr 1fr; }
+  .products { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .store header, main { padding-inline: 16px; }
+  .store.mobile { max-width: none; margin-block: 0; border-radius: 0; }
+}

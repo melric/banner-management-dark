@@ -30,6 +30,18 @@ img { max-width: 100%; }
 .bannergroup-holder ul li.is-disabled .link-icon,
 .bannergroup-holder ul li.is-disabled:hover .link-icon { display: none; }
 
+/* Live groups. The badge opens the test page. */
+.live-badge {
+  position: absolute; left: 190px; bottom: 24px; padding: 3px 8px; border-radius: 10px;
+  background: #6e50fa; color: #fff; font: 500 11px/14px "Heebo", sans-serif; text-decoration: none;
+}
+.live-badge:after { content: ""; position: absolute; inset: -12px -6px; }
+.live-badge:hover { background: #8369fb; }
+.live-badge:focus-visible { outline: 2px solid #fff; }
+.is-disabled .live-badge { display: none; }
+.toast-notif .toast-text a { color: #fff; font-weight: 500; text-decoration: underline; white-space: nowrap; }
+.toast-notif__deployed .toast-text { line-height: 20px !important; }
+
 /* The group shown in the Information panel */
 .bannergroup-holder ul li.is-active { border-color: #8369fb; }
 
@@ -55,7 +67,7 @@ img { max-width: 100%; }
 .action-btn:disabled, .action-btn__block:disabled, .btn-create:disabled { opacity: .4; cursor: not-allowed; }
 
 /* Add Banner Image popup, in the style of the delete popup */
-.modal__form, .toast-notif__added, .toast-notif__edited { display: none; }
+.modal__form, .toast-notif__added, .toast-notif__edited, .toast-notif__deployed { display: none; }
 .modal__form .modal-container { align-items: flex-start; overflow-y: auto; padding: 71px 16px 16px; }
 .add-form { width: 100%; max-width: 420px; margin: auto; }
 .add-form .modal_icon--del img { width: 94px; height: 94px; margin-top: 8px; }

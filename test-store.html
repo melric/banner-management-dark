@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Test store</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500&family=Outfit:wght@400;500;600&display=swap">
+    <link rel="stylesheet" href="css/test-store.css">
+  </head>
+  <body>
+    <section class="tester" aria-label="Test controls">
+      <div class="tester-top"><strong>Test page</strong><a href="index.html">Back to the app</a></div>
+      <div class="controls">
+        <fieldset><legend>View as</legend>
+          <label><input type="radio" name="device" value="PC"><span>PC</span></label>
+          <label><input type="radio" name="device" value="Mobile"><span>Mobile</span></label>
+        </fieldset>
+        <label class="field" for="day">Date<input type="date" id="day"></label>
+        <label class="field" for="pick-1">Top banner<select id="pick-1"></select></label>
+        <label class="field" for="pick-2">Middle banner<select id="pick-2"></select></label>
+      </div>
+    </section>
+
+    <div class="store" id="store">
+      <header><b>Sample Store</b><nav><a href="#new">New in</a><a href="#basics">Basics</a></nav></header>
+      <div class="slot" id="slot-1"></div>
+      <main>
+        <h2 id="new">New in</h2>
+        <div class="products" id="products-1"></div>
+      </main>
+      <div class="slot" id="slot-2"></div>
+      <main>
+        <h2 id="basics">Basics</h2>
+        <div class="products" id="products-2"></div>
+      </main>
+      <footer>Sample products and prices, for testing banners only.</footer>
+    </div>
+    <script src="js/banner-widget.js"></script>
+    <script src="js/test-store.js"></script>
+  </body>
+</html>
